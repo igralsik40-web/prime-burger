@@ -1,0 +1,206 @@
+.admin__header {
+  margin-bottom: 22px;
+}
+
+.admin__header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: var(--text-title);
+}
+
+.admin__header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.admin__form {
+  padding: 22px;
+  margin-bottom: 28px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  box-shadow: var(--shadow);
+}
+
+.admin__section-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--text-title);
+}
+
+.admin__row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin__label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.admin__input,
+.admin__textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.admin__input:focus,
+.admin__textarea:focus {
+  border-color: var(--accent);
+}
+
+.admin__message {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  font-size: 13px;
+}
+
+.admin__message_error {
+  background-color: rgba(230, 57, 70, 0.12);
+  color: #e63946;
+}
+
+.admin__submit {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin__submit:hover {
+  background-color: var(--accent-dark);
+}
+
+.admin__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+}
+
+.admin__item-image {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.admin__item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-title);
+}
+
+.admin__item-info span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.admin__item-price {
+  color: var(--accent) !important;
+  font-weight: 700;
+}
+
+.admin__price-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.admin__price-input {
+  width: 84px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-page);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  outline: none;
+}
+
+.admin__price-input:focus {
+  border-color: var(--accent);
+}
+
+.admin__save {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 9px;
+  background-color: var(--accent-soft);
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin__save:hover {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.admin__submit:disabled,
+.admin__save:disabled,
+.admin__delete:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin__delete {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #e63946;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin__delete:hover {
+  background-color: rgba(230, 57, 70, 0.12);
+}
+
+@media (max-width: 600px) {
+  .admin__row {
+    flex-direction: column;
+  }
+}

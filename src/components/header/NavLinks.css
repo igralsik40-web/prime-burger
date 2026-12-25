@@ -1,0 +1,32 @@
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.nav-links__item {
+  font-size: 14px;
+  color: var(--text-main);
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.nav-links__item:hover {
+  color: var(--accent);
+}
+
+/* Активная ссылка подсвечивается */
+.nav-links__item.active {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Ссылки прячем на планшетах и телефонах, там работает мобильное меню */
+@media (max-width: 1180px) {
+  .nav-links {
+    display: none;
+  }
+}

@@ -1,0 +1,56 @@
+/* Базовые цвета светлой темы */
+:root {
+  --bg-page: #fff8f0;
+  --bg-soft: #ffffff;
+  --bg-header: #fff8f0;
+  --text-title: #2a1a12;
+  --text-main: #4a3a31;
+  --text-muted: #8a7a70;
+  --border: #ecdccb;
+  --accent: #ff6b1a;
+  --accent-dark: #e0560c;
+  --accent-soft: #ffe6d5;
+  --star: #f5a623;
+  --success-bg: #e8f7ec;
+  --success-text: #1f7a3d;
+  --shadow: 0 10px 30px rgba(42, 26, 18, 0.12);
+  --footer-bg: #17110d;
+}
+
+/* Цвета тёмной темы */
+body[data-theme='dark'] {
+  --bg-page: #17110d;
+  --bg-soft: #221913;
+  --bg-header: #17110d;
+  --text-title: #fff3e6;
+  --text-main: #e2d3c6;
+  --text-muted: #a39284;
+  --border: #3a2c22;
+  --accent: #ff7a2f;
+  --accent-dark: #ff9352;
+  --accent-soft: #3a2418;
+  --star: #ffc14d;
+  --success-bg: #1f3a28;
+  --success-text: #9be7b0;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  /* В тёмной теме футер делаем чуть темнее фона страницы, чтобы он не сливался */
+  --footer-bg: #0f0a07;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+button,
+input,
+a {
+  font-family: inherit;
+}

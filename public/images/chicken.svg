@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0d9"/>
+      <stop offset="1" stop-color="#ffd9a8"/>
+    </linearGradient>
+    <linearGradient id="bun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b45c"/>
+      <stop offset="1" stop-color="#d9822b"/>
+    </linearGradient>
+    <linearGradient id="crispy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2b24a"/>
+      <stop offset="1" stop-color="#c9781f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="130" cy="480" r="80" fill="#ffffff" opacity="0.25"/>
+  <circle cx="680" cy="120" r="65" fill="#ffffff" opacity="0.25"/>
+  <ellipse cx="400" cy="505" rx="230" ry="30" fill="#7a3b1d" opacity="0.18"/>
+  <rect x="235" y="420" width="330" height="52" rx="26" fill="url(#bun)"/>
+  <path d="M212 398 Q235 368 262 390 Q288 364 315 390 Q342 364 369 390 Q396 364 423 390 Q450 364 477 390 Q504 364 531 390 Q558 366 588 398 L580 432 Q555 452 530 432 Q505 452 480 432 Q455 452 430 432 Q405 452 380 432 Q355 452 330 432 Q305 452 280 432 Q255 452 220 432 Z" fill="url(#crispy)"/>
+  <g fill="#a85f16" opacity="0.5">
+    <circle cx="280" cy="405" r="5"/>
+    <circle cx="330" cy="418" r="4"/>
+    <circle cx="390" cy="402" r="5"/>
+    <circle cx="450" cy="418" r="4"/>
+    <circle cx="510" cy="404" r="5"/>
+  </g>
+  <path d="M230 372 Q270 392 310 372 Q350 392 390 372 Q430 392 470 372 Q510 392 570 372 L570 386 Q510 406 470 386 Q430 406 390 386 Q350 406 310 386 Q270 406 230 386 Z" fill="#fff6e6"/>
+  <path d="M220 346 Q245 326 270 346 Q295 326 320 346 Q345 326 370 346 Q395 326 420 346 Q445 326 470 346 Q495 326 520 346 Q545 326 580 346 L580 364 Q545 382 520 364 Q495 382 470 364 Q445 382 420 364 Q395 382 370 364 Q345 382 320 364 Q295 382 270 364 Q245 382 220 364 Z" fill="#58b947"/>
+  <path d="M220 332 C220 200 580 200 580 332 Z" fill="url(#bun)"/>
+  <g fill="#fff4e0">
+    <ellipse cx="305" cy="255" rx="12" ry="6" transform="rotate(-18 305 255)"/>
+    <ellipse cx="360" cy="232" rx="12" ry="6" transform="rotate(8 360 232)"/>
+    <ellipse cx="420" cy="236" rx="12" ry="6" transform="rotate(-6 420 236)"/>
+    <ellipse cx="480" cy="258" rx="12" ry="6" transform="rotate(18 480 258)"/>
+    <ellipse cx="375" cy="280" rx="12" ry="6" transform="rotate(-12 375 280)"/>
+    <ellipse cx="442" cy="282" rx="12" ry="6" transform="rotate(10 442 282)"/>
+  </g>
+</svg>

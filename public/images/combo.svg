@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9d6"/>
+      <stop offset="1" stop-color="#ffd0b0"/>
+    </linearGradient>
+    <linearGradient id="bun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b45c"/>
+      <stop offset="1" stop-color="#d9822b"/>
+    </linearGradient>
+    <linearGradient id="patty" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a3b1d"/>
+      <stop offset="1" stop-color="#4a2110"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="1" stop-color="#e0560c"/>
+    </linearGradient>
+    <linearGradient id="fry" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="1" stop-color="#f2b01e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="690" cy="110" r="70" fill="#ffffff" opacity="0.25"/>
+  <ellipse cx="400" cy="500" rx="290" ry="34" fill="#7a3b1d" opacity="0.16"/>
+
+  <!-- Бургер слева -->
+  <g transform="translate(-70 40) scale(0.82)">
+    <ellipse cx="280" cy="500" rx="160" ry="20" fill="#7a3b1d" opacity="0.15"/>
+    <rect x="140" y="420" width="280" height="46" rx="23" fill="url(#bun)"/>
+    <rect x="125" y="385" width="310" height="46" rx="23" fill="url(#patty)"/>
+    <rect x="132" y="365" width="296" height="30" rx="9" fill="#ffc23d"/>
+    <path d="M150 342 Q175 326 200 342 Q225 326 250 342 Q275 326 300 342 Q325 326 350 342 Q375 326 400 342 Q425 326 440 342 L440 356 Q425 370 400 356 Q375 370 350 356 Q325 370 300 356 Q275 370 250 356 Q225 370 200 356 Q175 370 150 356 Z" fill="#58b947"/>
+    <path d="M130 322 C130 210 430 210 430 322 Z" fill="url(#bun)"/>
+    <g fill="#fff4e0">
+      <ellipse cx="210" cy="260" rx="11" ry="5" transform="rotate(-18 210 260)"/>
+      <ellipse cx="265" cy="240" rx="11" ry="5" transform="rotate(8 265 240)"/>
+      <ellipse cx="325" cy="244" rx="11" ry="5" transform="rotate(-6 325 244)"/>
+      <ellipse cx="375" cy="266" rx="11" ry="5" transform="rotate(18 375 266)"/>
+    </g>
+  </g>
+
+  <!-- Картошка фри по центру -->
+  <g transform="translate(10 20) scale(0.78)">
+    <rect x="300" y="210" width="40" height="230" rx="12" fill="url(#fry)" transform="rotate(-10 320 325)"/>
+    <rect x="355" y="185" width="40" height="255" rx="12" fill="url(#fry)" transform="rotate(-2 375 312)"/>
+    <rect x="410" y="190" width="40" height="250" rx="12" fill="url(#fry)" transform="rotate(7 430 315)"/>
+    <rect x="465" y="220" width="40" height="220" rx="12" fill="url(#fry)" transform="rotate(15 485 330)"/>
+    <path d="M320 330 L500 330 L475 500 L345 500 Z" fill="#ff6b1a"/>
+    <path d="M320 330 L500 330 L495 360 L325 360 Z" fill="#ffffff" opacity="0.22"/>
+  </g>
+
+  <!-- Напиток справа -->
+  <g transform="translate(20 0)">
+    <rect x="610" y="150" width="20" height="190" rx="10" fill="#ffffff" transform="rotate(14 620 245)"/>
+    <path d="M525 250 L705 250 L675 490 L555 490 Z" fill="url(#cup)"/>
+    <rect x="512" y="228" width="206" height="36" rx="14" fill="#ffffff"/>
+    <circle cx="615" cy="395" r="40" fill="#ffffff" opacity="0.92"/>
+    <circle cx="615" cy="395" r="26" fill="#ffb347"/>
+  </g>
+</svg>

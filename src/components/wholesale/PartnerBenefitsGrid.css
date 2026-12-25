@@ -1,0 +1,49 @@
+.partner-benefits__title {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.partner-benefits__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.partner-benefits__tile {
+  padding: 16px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.partner-benefits__icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background-color: var(--accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.partner-benefits__tile-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.partner-benefits__tile-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f0d9c8;
+}
+
+@media (max-width: 600px) {
+  .partner-benefits__grid {
+    grid-template-columns: 1fr;
+  }
+}

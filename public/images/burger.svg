@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9d6"/>
+      <stop offset="1" stop-color="#ffd0b0"/>
+    </linearGradient>
+    <linearGradient id="bun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b45c"/>
+      <stop offset="1" stop-color="#d9822b"/>
+    </linearGradient>
+    <linearGradient id="patty" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a3b1d"/>
+      <stop offset="1" stop-color="#4a2110"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="120" cy="110" r="70" fill="#ffffff" opacity="0.25"/>
+  <circle cx="690" cy="480" r="90" fill="#ffffff" opacity="0.2"/>
+  <ellipse cx="400" cy="505" rx="230" ry="30" fill="#7a3b1d" opacity="0.18"/>
+  <rect x="235" y="420" width="330" height="52" rx="26" fill="url(#bun)"/>
+  <rect x="215" y="382" width="370" height="52" rx="26" fill="url(#patty)"/>
+  <path d="M240 400 L560 400" stroke="#2e1408" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+  <rect x="222" y="360" width="356" height="34" rx="10" fill="#ffc23d"/>
+  <path d="M222 375 L200 400 L232 400 Z" fill="#ffc23d"/>
+  <path d="M578 375 L600 400 L568 400 Z" fill="#ffc23d"/>
+  <rect x="245" y="338" width="310" height="28" rx="14" fill="#e5484d"/>
+  <path d="M220 332 Q245 312 270 332 Q295 312 320 332 Q345 312 370 332 Q395 312 420 332 Q445 312 470 332 Q495 312 520 332 Q545 312 580 332 L580 350 Q545 368 520 350 Q495 368 470 350 Q445 368 420 350 Q395 368 370 350 Q345 368 320 350 Q295 368 270 350 Q245 368 220 350 Z" fill="#58b947"/>
+  <path d="M220 318 C220 190 580 190 580 318 Z" fill="url(#bun)"/>
+  <g fill="#fff4e0">
+    <ellipse cx="300" cy="245" rx="12" ry="6" transform="rotate(-18 300 245)"/>
+    <ellipse cx="355" cy="222" rx="12" ry="6" transform="rotate(8 355 222)"/>
+    <ellipse cx="415" cy="226" rx="12" ry="6" transform="rotate(-6 415 226)"/>
+    <ellipse cx="475" cy="246" rx="12" ry="6" transform="rotate(18 475 246)"/>
+    <ellipse cx="520" cy="278" rx="12" ry="6" transform="rotate(30 520 278)"/>
+    <ellipse cx="372" cy="268" rx="12" ry="6" transform="rotate(-12 372 268)"/>
+    <ellipse cx="440" cy="270" rx="12" ry="6" transform="rotate(10 440 270)"/>
+  </g>
+</svg>

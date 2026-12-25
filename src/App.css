@@ -1,0 +1,11 @@
+/* Общие стили приложения */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Основная часть растягивается, чтобы футер был в самом низу */
+.app main {
+  flex: 1;
+}

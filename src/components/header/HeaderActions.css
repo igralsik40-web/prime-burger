@@ -1,0 +1,60 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.actions__button:hover {
+  background-color: var(--bg-soft);
+  color: var(--accent);
+}
+
+.actions__button_cart {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.actions__button_cart:hover {
+  background-color: var(--accent-dark);
+  color: #ffffff;
+}
+
+.actions__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--text-title);
+  color: var(--bg-page);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* На планшетах прячем подписи, остаются только иконки */
+@media (max-width: 1200px) {
+  .actions__label {
+    display: none;
+  }
+}

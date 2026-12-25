@@ -1,0 +1,214 @@
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { burgersData } from '../data/burgersData'
+import { fetchPosts, createPost, updatePost, deletePost } from '../services/api'
+
+// Ключ, по которому список блюд хранится в localStorage браузера
+const STORAGE_KEY = 'primeBurgerProducts'
+
+// Функция читает список блюд из localStorage, а если там пусто - берёт стартовые данные
+function loadProducts() {
+  const saved = localStorage.getItem(STORAGE_KEY)
+  if (saved === null) {
+    return burgersData
+  }
+
+  try {
+    const parsed = JSON.parse(saved)
+    if (Array.isArray(parsed)) {
+      return parsed
+    }
+    return burgersData
+  } catch {
+    return burgersData
+  }
+}
+
+// Функция сохраняет список блюд в localStorage
+function saveProducts(items) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+}
+
+// Функция ищет блюдо в списке по его id
+function findProduct(products, productId) {
+  return products.find(function (item) {
+    return item.id === productId
+  })
+}
+
+// Функция собирает список блюд для каталога: это наш список бургеров
+// с локальными картинками, объединённый с блюдами, которые админ сохранил
+// в localStorage. Каждому блюду подставляет id на сервере (serverId),
+// именно этот id потом уходит в PATCH и DELETE запросы.
+function buildProducts() {
+  // Полный список: стартовые бургеры плюс всё добавленное админом
+  const allProducts = loadProducts()
+
+  return allProducts.map(function (product) {
+    // У своих бургеров id совпадает с id поста на сервере (1, 2, 3...),
+    // а у блюд, добавленных админом, serverId вернул сам POST-запрос
+    const serverId = product.serverId ?? product.id
+
+    return { ...product, serverId: serverId }
+  })
+}
+
+// GET-запрос: при открытии меню спрашиваем сервер про его посты,
+// а показываем при этом свой список бургеров из localStorage
+export const fetchProducts = createAsyncThunk(
+  'products/fetch',
+  async function () {
+    // Настоящий сетевой запрос на бесплатный тестовый сервер
+    const posts = await fetchPosts()
+
+    // Если сервер ответил не списком, считаем запрос неуспешным
+    if (Array.isArray(posts) === false) {
+      throw new Error('Сервер вернул неверный ответ')
+    }
+
+    // Возвращаем наш список блюд, объединённый с сохранёнными в localStorage
+    return buildProducts()
+  },
+)
+
+// POST-запрос: отправляем новое блюдо на сервер и добавляем его в каталог
+export const addProductOnServer = createAsyncThunk(
+  'products/add',
+  async function (product) {
+    // Готовим данные в том виде, который понимает тестовый сервер
+    const serverData = {
+      userId: 1,
+      title: product.name.RU,
+      body: product.description.RU,
+      price: product.price,
+      category: product.category,
+      image: product.image,
+    }
+
+    // Настоящий POST-запрос: сервер вернёт созданный пост с новым id
+    const createdPost = await createPost(serverData)
+
+    // Возвращаем блюдо уже с id с сервера, его потом используют PATCH и DELETE
+    return { ...product, serverId: createdPost.id }
+  },
+)
+
+// PATCH-запрос: меняем цену блюда и отправляем изменение на сервер
+export const updateProductOnServer = createAsyncThunk(
+  'products/update',
+  async function (payload, thunkAPI) {
+    // Ищем блюдо в хранилище, чтобы узнать его id на сервере
+    const product = findProduct(thunkAPI.getState().products.items, payload.id)
+
+    if (product === undefined) {
+      throw new Error('Блюдо не найдено')
+    }
+
+    // Настоящий PATCH-запрос: отправляем только изменённую цену
+    await updatePost(product.serverId, { price: payload.price })
+
+    return { id: payload.id, price: payload.price }
+  },
+)
+
+// DELETE-запрос: удаляем блюдо и с сервера, и из каталога
+export const deleteProductOnServer = createAsyncThunk(
+  'products/remove',
+  async function (productId, thunkAPI) {
+    // Ищем блюдо в хранилище, чтобы взять его id на сервере
+    const product = findProduct(thunkAPI.getState().products.items, productId)
+
+    if (product === undefined) {
+      throw new Error('Блюдо не найдено')
+    }
+
+    // Настоящий DELETE-запрос по адресу конкретного поста на сервере
+    await deletePost(product.serverId)
+
+    // Возвращаем id удалённого блюда, чтобы редьюсер убрал его из списка
+    return productId
+  },
+)
+
+// Включаем состояние «сервер сейчас обрабатывает запрос»
+function startSaving(state) {
+  state.isSaving = true
+}
+
+// Выключаем состояние отправки запроса к серверу
+function stopSaving(state) {
+  state.isSaving = false
+}
+
+// Слайс товаров: хранит блюда каталога и умеет работать с настоящим API
+const productsSlice = createSlice({
+  name: 'products',
+  initialState: {
+    // Список блюд: сразу берём то, что сохранено в localStorage
+    items: buildProducts(),
+    // Показываем лоадер, пока идёт GET-запрос к серверу
+    isLoading: true,
+    // Показывает, что идёт POST, PATCH или DELETE запрос
+    isSaving: false,
+  },
+  reducers: {},
+  extraReducers: function (builder) {
+    builder
+      // GET-запрос начался: показываем лоадер
+      .addCase(fetchProducts.pending, function (state) {
+        state.isLoading = true
+      })
+
+      // GET-запрос закончился: кладем готовый список блюд в хранилище
+      .addCase(fetchProducts.fulfilled, function (state, action) {
+        state.items = action.payload
+        state.isLoading = false
+      })
+
+      // GET-запрос упал: сервер не ответил, но локальный список остаётся
+      .addCase(fetchProducts.rejected, function (state) {
+        state.isLoading = false
+      })
+
+      // POST, PATCH и DELETE: помечаем, что идёт запрос к серверу
+      .addCase(addProductOnServer.pending, startSaving)
+      .addCase(updateProductOnServer.pending, startSaving)
+      .addCase(deleteProductOnServer.pending, startSaving)
+
+      // POST-запрос закончился: добавляем блюдо с id, которое вернул сервер
+      .addCase(addProductOnServer.fulfilled, function (state, action) {
+        state.items.push(action.payload)
+        saveProducts(state.items)
+        state.isSaving = false
+      })
+
+      // PATCH-запрос закончился: меняем цену блюда в каталоге
+      .addCase(updateProductOnServer.fulfilled, function (state, action) {
+        const product = findProduct(state.items, action.payload.id)
+
+        if (product !== undefined) {
+          product.price = action.payload.price
+        }
+
+        saveProducts(state.items)
+        state.isSaving = false
+      })
+
+      // DELETE-запрос закончился: убираем блюдо из каталога
+      .addCase(deleteProductOnServer.fulfilled, function (state, action) {
+        const productId = action.payload
+        state.items = state.items.filter(function (item) {
+          return item.id !== productId
+        })
+        saveProducts(state.items)
+        state.isSaving = false
+      })
+
+      // Если любой запрос к серверу упал, просто выключаем состояние загрузки
+      .addCase(addProductOnServer.rejected, stopSaving)
+      .addCase(updateProductOnServer.rejected, stopSaving)
+      .addCase(deleteProductOnServer.rejected, stopSaving)
+  },
+})
+
+// Сам редьюсер товаров для хранилища
+export const productsReducer = productsSlice.reducer

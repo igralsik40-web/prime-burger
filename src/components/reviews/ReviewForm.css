@@ -1,0 +1,116 @@
+.review-form {
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  box-shadow: var(--shadow);
+  align-self: start;
+}
+
+.review-form__title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--text-title);
+}
+
+.review-form__subtitle {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.review-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-form__label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.review-form__stars {
+  display: flex;
+  gap: 4px;
+}
+
+.review-form__star {
+  padding: 2px;
+  border: none;
+  background-color: transparent;
+  color: var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.review-form__star:hover {
+  transform: scale(1.1);
+}
+
+.review-form__star_active {
+  color: var(--star);
+}
+
+.review-form__star_active svg {
+  fill: currentColor;
+}
+
+.review-form__input,
+.review-form__textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.review-form__input:focus,
+.review-form__textarea:focus {
+  border-color: var(--accent);
+}
+
+.review-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.review-form__submit:hover {
+  background-color: var(--accent-dark);
+}
+
+.review-form__error {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: rgba(230, 57, 70, 0.12);
+  color: #e63946;
+  font-size: 13px;
+}

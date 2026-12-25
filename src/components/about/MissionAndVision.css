@@ -1,0 +1,97 @@
+.mission {
+  padding: 64px 20px 40px;
+  background-color: var(--bg-page);
+}
+
+.mission__container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.mission__header {
+  max-width: 760px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.mission__badge {
+  display: inline-block;
+  padding: 7px 14px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mission__title {
+  margin: 0 0 14px;
+  font-size: 42px;
+  line-height: 1.12;
+  color: var(--text-title);
+}
+
+.mission__subtitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.mission__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.mission__card {
+  padding: 30px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  box-shadow: var(--shadow);
+}
+
+.mission__icon {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background-color: var(--accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mission__card-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: var(--text-title);
+}
+
+.mission__card-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+
+@media (max-width: 800px) {
+  .mission {
+    padding: 40px 16px 30px;
+  }
+
+  .mission__title {
+    font-size: 30px;
+  }
+
+  .mission__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mission__card {
+    padding: 22px;
+  }
+}

@@ -1,0 +1,95 @@
+.retail-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.retail-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.retail-card__image-wrap {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background-color: var(--bg-page);
+}
+
+.retail-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.retail-card:hover .retail-card__image {
+  transform: scale(1.04);
+}
+
+.retail-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #2a1a12;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.retail-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  flex: 1;
+}
+
+.retail-card__name {
+  margin: 0;
+  font-size: 19px;
+  color: var(--text-title);
+}
+
+.retail-card__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.retail-card__row strong {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.retail-card__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.retail-card__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.retail-card__phone:hover {
+  color: var(--accent-dark);
+}

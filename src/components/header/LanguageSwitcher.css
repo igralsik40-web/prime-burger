@@ -1,0 +1,31 @@
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+
+.lang__button {
+  border: none;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.lang__button:hover {
+  color: var(--accent);
+}
+
+/* Выбранный язык подсвечен */
+.lang__button_active {
+  background-color: var(--accent);
+  color: #ffffff;
+}

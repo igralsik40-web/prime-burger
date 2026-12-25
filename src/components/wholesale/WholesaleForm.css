@@ -1,0 +1,121 @@
+.wholesale-form {
+  padding: 30px 20px 70px;
+  background-color: var(--bg-page);
+}
+
+.wholesale-form__card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  box-shadow: var(--shadow);
+}
+
+.wholesale-form__title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  color: var(--text-title);
+}
+
+.wholesale-form__subtitle {
+  margin: 0 0 22px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.wholesale-form__form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.wholesale-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.wholesale-form__field_wide {
+  grid-column: span 2;
+}
+
+.wholesale-form__input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  outline: none;
+}
+
+.wholesale-form__input:focus {
+  border-color: var(--accent);
+}
+
+.wholesale-form__submit {
+  grid-column: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.wholesale-form__submit:hover {
+  background-color: var(--accent-dark);
+}
+
+.wholesale-form__success {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  font-size: 14px;
+}
+
+.wholesale-form__error {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: rgba(230, 57, 70, 0.12);
+  color: #e63946;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .wholesale-form {
+    padding: 20px 16px 50px;
+  }
+
+  .wholesale-form__card {
+    padding: 22px;
+  }
+
+  .wholesale-form__title {
+    font-size: 24px;
+  }
+
+  .wholesale-form__form {
+    grid-template-columns: 1fr;
+  }
+
+  .wholesale-form__field_wide,
+  .wholesale-form__submit {
+    grid-column: span 1;
+  }
+}

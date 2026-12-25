@@ -1,0 +1,105 @@
+.reviews-list__title {
+  margin: 0 0 14px;
+  font-size: 24px;
+  color: var(--text-title);
+}
+
+.reviews-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reviews-list__card {
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+}
+
+.reviews-list__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.reviews-list__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reviews-list__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reviews-list__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reviews-list__name {
+  font-size: 15px;
+  color: var(--text-title);
+}
+
+.reviews-list__badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.reviews-list__date {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.reviews-list__stars {
+  display: flex;
+  gap: 2px;
+}
+
+.reviews-list__star {
+  color: var(--border);
+  display: flex;
+  align-items: center;
+}
+
+.reviews-list__star_active {
+  color: var(--star);
+}
+
+.reviews-list__star_active svg {
+  fill: currentColor;
+}
+
+.reviews-list__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+
+@media (max-width: 600px) {
+  .reviews-list__card {
+    padding: 16px;
+  }
+}

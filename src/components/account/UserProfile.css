@@ -1,0 +1,134 @@
+.profile__card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  margin-bottom: 28px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  box-shadow: var(--shadow);
+}
+
+.profile__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile__info {
+  flex: 1;
+}
+
+.profile__name {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: var(--text-title);
+}
+
+.profile__email {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.profile__logout {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: transparent;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile__logout:hover {
+  border-color: #e63946;
+  color: #e63946;
+}
+
+.profile__orders-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 20px;
+  color: var(--text-title);
+}
+
+.profile__no-orders {
+  margin: 0;
+  padding: 28px;
+  border-radius: 18px;
+  border: 1px dashed var(--border);
+  background-color: var(--bg-soft);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.profile__orders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile__order {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+}
+
+.profile__order-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--text-title);
+}
+
+.profile__order-top span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.profile__order-method {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.profile__order-items {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.profile__order-total {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.profile__order-total strong {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .profile__card {
+    flex-direction: column;
+    text-align: center;
+  }
+}

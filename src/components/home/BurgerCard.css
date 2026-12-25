@@ -1,0 +1,164 @@
+.burger-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-soft);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.burger-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.burger-card__image-wrap {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  cursor: pointer;
+}
+
+.burger-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s;
+}
+
+.burger-card__image-wrap:hover .burger-card__image {
+  transform: scale(1.05);
+}
+
+.burger-card__favorite {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.burger-card__favorite:hover {
+  color: #e63946;
+  transform: scale(1.08);
+}
+
+.burger-card__favorite_active {
+  color: #e63946;
+  background-color: #ffffff;
+}
+
+.burger-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  flex: 1;
+}
+
+.burger-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.burger-card__title {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-title);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.burger-card__title:hover {
+  color: var(--accent);
+}
+
+.burger-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--star);
+  white-space: nowrap;
+}
+
+.burger-card__rating svg {
+  fill: currentColor;
+}
+
+.burger-card__description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.burger-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.burger-card__price {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.burger-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.burger-card__more,
+.burger-card__cart {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.burger-card__more {
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text-main);
+}
+
+.burger-card__more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.burger-card__cart {
+  border: none;
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.burger-card__cart:hover {
+  background-color: var(--accent-dark);
+}
