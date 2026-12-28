@@ -10,15 +10,15 @@ import { translations } from '../../data/translations'
 import DishImage from '../home/DishImage'
 import './AdminPanel.css'
 
-// Список локальных картинок, которые можно выбрать для нового блюда
+// Список локальных фотографий, которые можно выбрать для нового блюда
 const imageOptions = [
-  { value: '/images/burger.svg', label: 'Бургер' },
-  { value: '/images/chicken.svg', label: 'Курица' },
-  { value: '/images/steak.svg', label: 'Стейк' },
-  { value: '/images/snacks.svg', label: 'Закуски' },
-  { value: '/images/sauce.svg', label: 'Соус' },
-  { value: '/images/drink.svg', label: 'Напиток' },
-  { value: '/images/combo.svg', label: 'Комбо' },
+  { value: '/images/burger.jpg', label: 'Бургер' },
+  { value: '/images/chicken.jpg', label: 'Курица' },
+  { value: '/images/steak.jpg', label: 'Стейк' },
+  { value: '/images/snacks.jpg', label: 'Закуски' },
+  { value: '/images/sauce.jpg', label: 'Соус' },
+  { value: '/images/drink.jpg', label: 'Напиток' },
+  { value: '/images/combo.jpg', label: 'Комбо' },
 ]
 
 // Админ-панель: добавление и удаление блюд
@@ -43,7 +43,7 @@ function AdminPanel() {
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState('signature')
   const [description, setDescription] = useState('')
-  const [image, setImage] = useState('/images/burger.svg')
+  const [image, setImage] = useState('/images/burger.jpg')
 
   // Сообщение об успехе или ошибке при добавлении блюда
   const [message, setMessage] = useState('')

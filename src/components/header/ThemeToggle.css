@@ -18,8 +18,12 @@
   color: var(--accent);
 }
 
-/* На телефонах оставляем только иконку */
+/* На телефонах оставляем только иконку и уменьшаем кнопку */
 @media (max-width: 600px) {
+  .theme-toggle {
+    padding: 7px 8px;
+  }
+
   .theme-toggle__text {
     display: none;
   }

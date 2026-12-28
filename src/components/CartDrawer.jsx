@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react'
-import { cartActions, selectTotalPrice } from '../store/cartSlice'
+import { cartActions } from '../store/cartSlice'
 import { authActions } from '../store/authSlice'
 import { uiActions } from '../store/uiSlice'
 import { translations } from '../data/translations'
@@ -52,8 +52,9 @@ function CartDrawer() {
     [isCartOpen],
   )
 
-  // Считаем общую стоимость заказа
-  const totalPrice = selectTotalPrice(cartItems)
+  // Берём общую стоимость заказа из хранилища
+  // (она пересчитывается в редьюсерах корзины при каждом изменении)
+  const totalPrice = useSelector((state) => state.cart.totalPrice)
 
   // Функция закрывает корзину и очищает форму
   function handleClose() {
@@ -202,8 +203,8 @@ function CartDrawer() {
                     return (
                       <div key={item.id} className="cart-item">
                         <DishImage
-                          src={item.image || '/images/burger.svg'}
-                          fallback={item.fallback || '/images/burger.svg'}
+                          src={item.image || '/images/burger.jpg'}
+                          fallback={item.fallback || '/images/burger.jpg'}
                           alt={item.title}
                           className="cart-item__image"
                         />

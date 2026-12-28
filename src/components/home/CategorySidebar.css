@@ -48,7 +48,8 @@
   color: #ffffff;
 }
 
-/* На небольших экранах категории превращаются в горизонтальную ленту */
+/* На небольших экранах категории переносятся по строкам
+   и не вылезают за правый край телефона */
 @media (max-width: 900px) {
   .sidebar {
     position: static;
@@ -56,11 +57,11 @@
 
   .sidebar__list {
     flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .sidebar__button {
-    white-space: nowrap;
+    white-space: normal;
   }
 }

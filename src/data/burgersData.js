@@ -1,4 +1,6 @@
-// Список блюд каталога: название, описание, состав, цена, вес, фото и рейтинг
+// Список блюд каталога: название, описание, состав, цена, вес, фото и рейтинг.
+// Фотографии хранятся локально в public/images/dishes — они настоящие и
+// гарантированно загружаются без интернета (без внешних ссылок на Unsplash)
 export const burgersData = [
   {
     id: 1,
@@ -20,8 +22,8 @@ export const burgersData = [
       RU: 'Говяжья котлета, сыр чеддер, салат айсберг, помидор, солёные огурцы, фирменный соус, булочка бриошь.',
       EN: 'Beef patty, cheddar cheese, iceberg lettuce, tomato, pickles, signature sauce, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/burger.svg',
+    image: '/images/dishes/dish-1.jpg',
+    fallback: '/images/burger.jpg',
     rating: 4.8,
   },
   {
@@ -44,8 +46,8 @@ export const burgersData = [
       RU: 'Две говяжьи котлеты, двойной сыр чеддер, карамелизированный лук, салат, соус барбекю, булочка бриошь.',
       EN: 'Two beef patties, double cheddar, caramelized onion, lettuce, BBQ sauce, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/burger.svg',
+    image: '/images/dishes/dish-2.jpg',
+    fallback: '/images/burger.jpg',
     rating: 4.9,
   },
   {
@@ -68,8 +70,8 @@ export const burgersData = [
       RU: 'Говяжья котлета, бекон, сыр чеддер, хрустящий лук, соус барбекю, булочка бриошь.',
       EN: 'Beef patty, bacon, cheddar, crispy onion, BBQ sauce, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/burger.svg',
+    image: '/images/dishes/dish-3.jpg',
+    fallback: '/images/burger.jpg',
     rating: 4.7,
   },
   {
@@ -92,8 +94,8 @@ export const burgersData = [
       RU: 'Говяжья котлета, шампиньоны, сыр моцарелла, трюфельный соус, руккола, булочка бриошь.',
       EN: 'Beef patty, mushrooms, mozzarella, truffle sauce, arugula, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/burger.svg',
+    image: '/images/dishes/dish-4.jpg',
+    fallback: '/images/burger.jpg',
     rating: 4.9,
   },
   {
@@ -116,8 +118,8 @@ export const burgersData = [
       RU: 'Куриное филе, панировка, салат айсберг, помидор, майонез, булочка бриошь.',
       EN: 'Chicken fillet, breading, iceberg lettuce, tomato, mayo, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/chicken.svg',
+    image: '/images/dishes/dish-5.jpg',
+    fallback: '/images/chicken.jpg',
     rating: 4.6,
   },
   {
@@ -140,8 +142,8 @@ export const burgersData = [
       RU: 'Куриная котлета, соус ранч, салат, помидор, красный лук, булочка бриошь.',
       EN: 'Chicken patty, ranch sauce, lettuce, tomato, red onion, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/chicken.svg',
+    image: '/images/dishes/dish-6.jpg',
+    fallback: '/images/chicken.jpg',
     rating: 4.7,
   },
   {
@@ -164,8 +166,8 @@ export const burgersData = [
       RU: 'Куриное филе, соус шрирача, халапеньо, салат, помидор, булочка бриошь.',
       EN: 'Chicken fillet, sriracha sauce, jalapeno, lettuce, tomato, brioche bun.',
     },
-    image: 'https://images.unsplash.com/photo-1521305916504-4a1121188589?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/chicken.svg',
+    image: '/images/dishes/dish-7.jpg',
+    fallback: '/images/chicken.jpg',
     rating: 4.5,
   },
   {
@@ -188,8 +190,8 @@ export const burgersData = [
       RU: 'Стейк рибай, соль, перец, розмарин, сливочное масло, соус чимичурри.',
       EN: 'Ribeye steak, salt, pepper, rosemary, butter, chimichurri sauce.',
     },
-    image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/steak.svg',
+    image: '/images/dishes/dish-8.jpg',
+    fallback: '/images/steak.jpg',
     rating: 4.9,
   },
   {
@@ -212,8 +214,8 @@ export const burgersData = [
       RU: 'Куриное филе, болгарский перец, кабачок, специи, соус песто.',
       EN: 'Chicken fillet, bell pepper, zucchini, spices, pesto sauce.',
     },
-    image: 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/steak.svg',
+    image: '/images/dishes/dish-9.jpg',
+    fallback: '/images/steak.jpg',
     rating: 4.6,
   },
   {
@@ -236,8 +238,8 @@ export const burgersData = [
       RU: 'Баранина, лук, специи, лаваш, соус из томатов, зелень.',
       EN: 'Lamb, onion, spices, lavash, tomato sauce, herbs.',
     },
-    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/steak.svg',
+    image: '/images/dishes/dish-10.jpg',
+    fallback: '/images/steak.jpg',
     rating: 4.7,
   },
   {
@@ -260,8 +262,8 @@ export const burgersData = [
       RU: 'Картофель, растительное масло, морская соль.',
       EN: 'Potatoes, vegetable oil, sea salt.',
     },
-    image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/snacks.svg',
+    image: '/images/dishes/dish-11.jpg',
+    fallback: '/images/snacks.jpg',
     rating: 4.5,
   },
   {
@@ -284,8 +286,8 @@ export const burgersData = [
       RU: 'Картофель фри, сырный соус, зелёный лук.',
       EN: 'French fries, cheese sauce, green onion.',
     },
-    image: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/snacks.svg',
+    image: '/images/dishes/dish-12.jpg',
+    fallback: '/images/snacks.jpg',
     rating: 4.7,
   },
   {
@@ -308,8 +310,8 @@ export const burgersData = [
       RU: 'Лук, панировка, растительное масло, соль, соус на выбор.',
       EN: 'Onion, breading, vegetable oil, salt, sauce of your choice.',
     },
-    image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/snacks.svg',
+    image: '/images/dishes/dish-13.jpg',
+    fallback: '/images/snacks.jpg',
     rating: 4.4,
   },
   {
@@ -332,8 +334,8 @@ export const burgersData = [
       RU: 'Сливки, сыр чеддер, сливочное масло, специи.',
       EN: 'Cream, cheddar cheese, butter, spices.',
     },
-    image: 'https://images.unsplash.com/photo-1472476443507-c7a5948772fc?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/sauce.svg',
+    image: '/images/dishes/dish-14.jpg',
+    fallback: '/images/sauce.jpg',
     rating: 4.6,
   },
   {
@@ -356,8 +358,8 @@ export const burgersData = [
       RU: 'Томатная паста, мёд, специи, дымный ароматизатор.',
       EN: 'Tomato paste, honey, spices, smoky flavor.',
     },
-    image: 'https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/sauce.svg',
+    image: '/images/dishes/dish-15.jpg',
+    fallback: '/images/sauce.jpg',
     rating: 4.5,
   },
   {
@@ -380,8 +382,8 @@ export const burgersData = [
       RU: 'Сливки, чеснок, зелень, соль, перец.',
       EN: 'Cream, garlic, herbs, salt, pepper.',
     },
-    image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/sauce.svg',
+    image: '/images/dishes/dish-16.jpg',
+    fallback: '/images/sauce.jpg',
     rating: 4.4,
   },
   {
@@ -404,8 +406,8 @@ export const burgersData = [
       RU: 'Газированная вода, сахар, натуральные ароматизаторы.',
       EN: 'Carbonated water, sugar, natural flavors.',
     },
-    image: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/drink.svg',
+    image: '/images/dishes/dish-17.jpg',
+    fallback: '/images/drink.jpg',
     rating: 4.3,
   },
   {
@@ -428,8 +430,8 @@ export const burgersData = [
       RU: 'Вода, лимон, мята, сахар, лёд.',
       EN: 'Water, lemon, mint, sugar, ice.',
     },
-    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/drink.svg',
+    image: '/images/dishes/dish-18.jpg',
+    fallback: '/images/drink.jpg',
     rating: 4.7,
   },
   {
@@ -452,8 +454,8 @@ export const burgersData = [
       RU: 'Молоко, мороженое, ваниль, взбитые сливки.',
       EN: 'Milk, ice cream, vanilla, whipped cream.',
     },
-    image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/drink.svg',
+    image: '/images/dishes/dish-19.jpg',
+    fallback: '/images/drink.jpg',
     rating: 4.8,
   },
   {
@@ -476,8 +478,8 @@ export const burgersData = [
       RU: 'Два классических чизбургера, фри, две колы.',
       EN: 'Two classic cheeseburgers, fries, two colas.',
     },
-    image: 'https://images.unsplash.com/photo-1610614819513-58e34989848b?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/combo.svg',
+    image: '/images/dishes/dish-20.jpg',
+    fallback: '/images/combo.jpg',
     rating: 4.8,
   },
   {
@@ -500,8 +502,8 @@ export const burgersData = [
       RU: 'Четыре бургера на выбор, две порции фри, луковые кольца, четыре напитка.',
       EN: 'Four burgers of your choice, two fries, onion rings, four drinks.',
     },
-    image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80',
-    fallback: '/images/combo.svg',
+    image: '/images/dishes/dish-21.jpg',
+    fallback: '/images/combo.jpg',
     rating: 4.9,
   },
 ]

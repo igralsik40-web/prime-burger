@@ -1,7 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Heart, ShoppingCart, User } from 'lucide-react'
-import { selectTotalCount } from '../../store/cartSlice'
 import { uiActions } from '../../store/uiSlice'
 import { translations } from '../../data/translations'
 import './HeaderActions.css'
@@ -14,8 +13,9 @@ function HeaderActions() {
   // Функция переключает страницы сайта по клику
   const navigate = useNavigate()
 
-  // Берём товары корзины из хранилища
-  const cartItems = useSelector((state) => state.cart.items)
+  // Берём общее количество товаров в корзине из хранилища
+  // (оно пересчитывается в редьюсерах корзины при каждом изменении)
+  const cartCount = useSelector((state) => state.cart.totalCount)
 
   // Берём id блюд в избранном из хранилища
   const favoriteIds = useSelector((state) => state.favorites.items)
@@ -23,11 +23,8 @@ function HeaderActions() {
   // Берём текущий язык из хранилища
   const language = useSelector((state) => state.ui.language)
 
-  // Находим тексты для выбранного языка
+  // Находим переводы для выбранного языка
   const currentTexts = translations[language]
-
-  // Считаем общее количество товаров в корзине
-  const cartCount = selectTotalCount(cartItems)
 
   // Функция открывает выдвижную панель корзины
   function handleOpenCart() {

@@ -5,11 +5,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { translations } from '../../data/translations'
 import './HeroSlider.css'
 
-// Локальные картинки для трёх слайдов слайдера
+// Локальные фотографии для трёх слайдов слайдера
 const slideImages = [
-  '/images/burger.svg',
-  '/images/steak.svg',
-  '/images/combo.svg',
+  '/images/burger.jpg',
+  '/images/steak.jpg',
+  '/images/combo.jpg',
 ]
 
 // Главный слайдер с бургерами: сам переключает слайды и показывает стрелки с точками

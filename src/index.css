@@ -41,6 +41,14 @@ body[data-theme='dark'] {
   box-sizing: border-box;
 }
 
+/* Страница не растёт по горизонтали на телефонах:
+   нет «белой полосы» справа и горизонтальной прокрутки */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   background-color: var(--bg-page);

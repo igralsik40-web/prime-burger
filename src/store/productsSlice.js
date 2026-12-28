@@ -5,6 +5,47 @@ import { fetchPosts, createPost, updatePost, deletePost } from '../services/api'
 // Ключ, по которому список блюд хранится в localStorage браузера
 const STORAGE_KEY = 'primeBurgerProducts'
 
+// Функция чинит старые сохранённые данные: заменяет битые внешние ссылки
+// на Unsplash и удалённые .svg-заглушки на локальные фотографии из burgersData
+function migrateProducts(items) {
+  let changed = false
+
+  const migrated = items.map(function (product) {
+    // Ищем стартовое блюдо с таким же id, чтобы взять его актуальные фото
+    const original = burgersData.find(function (item) {
+      return item.id === product.id
+    })
+
+    if (original === undefined) {
+      return product
+    }
+
+    let image = product.image
+    let fallback = product.fallback
+
+    // Внешняя ссылка Unsplash может не загружаться — меняем на локальное фото
+    if (typeof image === 'string' && image.includes('images.unsplash.com')) {
+      image = original.image
+      changed = true
+    }
+
+    // Старые .svg-заглушки мы удалили — меняем на локальные .jpg
+    if (typeof fallback === 'string' && fallback.endsWith('.svg')) {
+      fallback = original.fallback
+      changed = true
+    }
+
+    return { ...product, image: image, fallback: fallback }
+  })
+
+  // Если что-то починили, сохраняем обновлённый список обратно в localStorage
+  if (changed === true) {
+    saveProducts(migrated)
+  }
+
+  return migrated
+}
+
 // Функция читает список блюд из localStorage, а если там пусто - берёт стартовые данные
 function loadProducts() {
   const saved = localStorage.getItem(STORAGE_KEY)
@@ -15,7 +56,7 @@ function loadProducts() {
   try {
     const parsed = JSON.parse(saved)
     if (Array.isArray(parsed)) {
-      return parsed
+      return migrateProducts(parsed)
     }
     return burgersData
   } catch {

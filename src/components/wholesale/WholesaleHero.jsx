@@ -60,7 +60,7 @@ function WholesaleHero() {
 
           <div className="wholesale-hero__illustration">
             <img
-              src="/images/combo.svg"
+              src="/images/combo.jpg"
               alt={text.imageAlt}
               className="wholesale-hero__image"
             />

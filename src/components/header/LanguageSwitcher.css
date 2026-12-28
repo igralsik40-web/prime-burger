@@ -29,3 +29,15 @@
   background-color: var(--accent);
   color: #ffffff;
 }
+
+/* На телефонах уменьшаем кнопки языков, чтобы шапка не переполнялась */
+@media (max-width: 600px) {
+  .lang {
+    padding: 3px;
+  }
+
+  .lang__button {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+}

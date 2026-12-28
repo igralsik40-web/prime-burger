@@ -58,3 +58,14 @@
     display: none;
   }
 }
+
+/* На телефонах уплотняем кнопки действий, чтобы шапка помещалась по ширине */
+@media (max-width: 600px) {
+  .actions {
+    gap: 4px;
+  }
+
+  .actions__button {
+    padding: 7px 6px;
+  }
+}

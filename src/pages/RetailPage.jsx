@@ -6,14 +6,14 @@ import { translations } from '../data/translations'
 import RetailCard from '../components/retail/RetailCard'
 import './RetailPage.css'
 
-// Локальные картинки для шести карточек филиалов (по порядку)
+// Локальные фотографии для шести карточек филиалов (по порядку)
 const branchImages = [
-  '/images/burger.svg',
-  '/images/steak.svg',
-  '/images/combo.svg',
-  '/images/chicken.svg',
-  '/images/snacks.svg',
-  '/images/drink.svg',
+  '/images/burger.jpg',
+  '/images/steak.jpg',
+  '/images/combo.jpg',
+  '/images/chicken.jpg',
+  '/images/snacks.jpg',
+  '/images/drink.jpg',
 ]
 
 // Страница «Наши бургерные» с сеткой из шести филиалов
