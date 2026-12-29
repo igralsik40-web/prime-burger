@@ -3,6 +3,11 @@
   background-color: var(--bg-page);
 }
 
+/* Админ-панель занимает всю ширину страницы */
+.account-page_admin {
+  padding: 20px 16px;
+}
+
 .account-page__container {
   max-width: 900px;
   margin: 0 auto;

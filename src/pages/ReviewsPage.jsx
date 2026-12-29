@@ -9,10 +9,6 @@ import './ReviewsPage.css'
 // Ключ, под которым отзывы пользователя хранятся в localStorage
 const REVIEWS_KEY = 'primeBurgerReviews'
 
-// Базовая средняя оценка и базовое количество отзывов для статистики
-const BASE_RATING = 4.9
-const BASE_COUNT = 128
-
 // Функция загружает добавленные пользователем отзывы из localStorage
 function loadUserReviews() {
   try {
@@ -58,22 +54,18 @@ function ReviewsPage() {
   }, [])
 
   // Считаем общую сумму оценок для средней оценки
-  let totalSum = BASE_RATING * BASE_COUNT
+  let totalSum = 0
   userReviews.forEach(function (review) {
     totalSum = totalSum + Number(review.rating)
   })
 
-  // Общее количество отзывов и средняя оценка
-  const totalCount = BASE_COUNT + userReviews.length
-  const averageText = (totalSum / totalCount).toFixed(1)
+  // Общее количество отзывов и средняя оценка: только по реальным отзывам
+  const totalCount = userReviews.length
+  const averageText = totalCount > 0 ? (totalSum / totalCount).toFixed(1) : '0.0'
 
-  // Собираем все отзывы: сначала отзывы пользователя, потом стандартные
-  const allReviews = []
-  userReviews.forEach(function (review) {
-    allReviews.push({ ...review, isUser: true })
-  })
-  text.defaultReviews.forEach(function (review) {
-    allReviews.push({ ...review, isUser: false })
+  // Показываем только реальные отзывы, которые оставили гости
+  const allReviews = userReviews.map(function (review) {
+    return { ...review, isUser: true }
   })
 
   // Функция добавляет новый отзыв в список и сохраняет его в localStorage
@@ -93,6 +85,11 @@ function ReviewsPage() {
         </div>
 
         <ReviewsStats average={averageText} total={totalCount} />
+
+        {/* Если отзывов ещё нет, показываем сообщение */}
+        {allReviews.length === 0 ? (
+          <p className="reviews-page__empty">{text.noReviews}</p>
+        ) : null}
 
         <div className="reviews-page__layout">
           <ReviewForm onAddReview={handleAddReview} />

@@ -6,6 +6,25 @@ import { translations } from '../../data/translations'
 import DishImage from './DishImage'
 import './BurgerModal.css'
 
+// Ключ, под которым реальные отзывы гостей хранятся в localStorage
+const REVIEWS_KEY = 'primeBurgerReviews'
+
+// Функция загружает реальные отзывы гостей из localStorage
+function loadRealReviews() {
+  try {
+    const savedReviews = localStorage.getItem(REVIEWS_KEY)
+    if (savedReviews !== null) {
+      const parsedReviews = JSON.parse(savedReviews)
+      if (Array.isArray(parsedReviews) === true) {
+        return parsedReviews
+      }
+    }
+  } catch {
+    return []
+  }
+  return []
+}
+
 // Модальное окно с подробной информацией о блюде и бронью столика
 function BurgerModal({ burger, onClose }) {
   // Берём текущий язык из хранилища Redux
@@ -20,8 +39,8 @@ function BurgerModal({ burger, onClose }) {
   const burgerWeight = burger.weight[language]
   const burgerIngredients = burger.ingredients[language]
 
-  // Отзывы о блюде из словаря переводов
-  const reviews = currentTexts.modal.reviewsList
+  // Реальные отзывы гостей из localStorage (первые два для компактности)
+  const reviews = loadRealReviews().slice(0, 2)
 
   // Состояния формы бронирования: дата, время и признак успешной брони
   const [date, setDate] = useState('')
@@ -123,10 +142,17 @@ function BurgerModal({ burger, onClose }) {
               {currentTexts.modal.reviews}
             </h3>
             <div className="modal__reviews">
+              {/* Показываем реальные отзывы, только если они есть */}
+              {reviews.length === 0 ? (
+                <p className="modal__no-reviews">
+                  {currentTexts.reviewsPage.noReviews}
+                </p>
+              ) : null}
+
               {reviews.map(function (review) {
                 return (
                   <div key={review.id} className="modal__review">
-                    <p className="modal__review-author">{review.author}</p>
+                    <p className="modal__review-author">{review.name}</p>
                     <p className="modal__review-text">{review.text}</p>
                   </div>
                 )

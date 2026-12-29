@@ -49,8 +49,7 @@
 }
 
 .login-form__password-row {
-  display: flex;
-  gap: 8px;
+  position: relative;
 }
 
 .login-form__input {
@@ -68,18 +67,28 @@
   border-color: var(--accent);
 }
 
-.login-form__show {
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background-color: transparent;
-  color: var(--text-main);
-  font-size: 12px;
-  cursor: pointer;
+/* Поле пароля: справа место под кнопку-глаз */
+.login-form__input_password {
+  padding-right: 42px;
 }
 
-.login-form__show:hover {
-  border-color: var(--accent);
+/* Кнопка-глаз внутри правого края поля ввода пароля */
+.login-form__eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.login-form__eye:hover {
   color: var(--accent);
 }
 

@@ -151,6 +151,30 @@ export const updateProductOnServer = createAsyncThunk(
   },
 )
 
+// PATCH-запрос: меняем все поля блюда (название, цену, категорию, картинку, описание)
+export const updateProductFieldsOnServer = createAsyncThunk(
+  'products/updateFields',
+  async function (payload, thunkAPI) {
+    // Ищем блюдо в хранилище, чтобы узнать его id на сервере
+    const product = findProduct(thunkAPI.getState().products.items, payload.id)
+
+    if (product === undefined) {
+      throw new Error('Блюдо не найдено')
+    }
+
+    // Настоящий PATCH-запрос: отправляем изменённые поля на сервер
+    await updatePost(product.serverId, {
+      title: payload.changes.name.RU,
+      body: payload.changes.description.RU,
+      price: payload.changes.price,
+      category: payload.changes.category,
+      image: payload.changes.image,
+    })
+
+    return { id: payload.id, changes: payload.changes }
+  },
+)
+
 // DELETE-запрос: удаляем блюдо и с сервера, и из каталога
 export const deleteProductOnServer = createAsyncThunk(
   'products/remove',
@@ -213,6 +237,7 @@ const productsSlice = createSlice({
       // POST, PATCH и DELETE: помечаем, что идёт запрос к серверу
       .addCase(addProductOnServer.pending, startSaving)
       .addCase(updateProductOnServer.pending, startSaving)
+      .addCase(updateProductFieldsOnServer.pending, startSaving)
       .addCase(deleteProductOnServer.pending, startSaving)
 
       // POST-запрос закончился: добавляем блюдо с id, которое вернул сервер
@@ -234,6 +259,24 @@ const productsSlice = createSlice({
         state.isSaving = false
       })
 
+      // PATCH-запрос полей закончился: обновляем блюдо в каталоге
+      .addCase(updateProductFieldsOnServer.fulfilled, function (state, action) {
+        const product = findProduct(state.items, action.payload.id)
+
+        if (product !== undefined) {
+          product.name = action.payload.changes.name
+          product.price = action.payload.changes.price
+          product.category = action.payload.changes.category
+          product.image = action.payload.changes.image
+          product.fallback = action.payload.changes.image
+          product.description = action.payload.changes.description
+          product.ingredients = action.payload.changes.description
+        }
+
+        saveProducts(state.items)
+        state.isSaving = false
+      })
+
       // DELETE-запрос закончился: убираем блюдо из каталога
       .addCase(deleteProductOnServer.fulfilled, function (state, action) {
         const productId = action.payload
@@ -247,6 +290,7 @@ const productsSlice = createSlice({
       // Если любой запрос к серверу упал, просто выключаем состояние загрузки
       .addCase(addProductOnServer.rejected, stopSaving)
       .addCase(updateProductOnServer.rejected, stopSaving)
+      .addCase(updateProductFieldsOnServer.rejected, stopSaving)
       .addCase(deleteProductOnServer.rejected, stopSaving)
   },
 })

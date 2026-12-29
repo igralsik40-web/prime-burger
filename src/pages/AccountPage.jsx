@@ -16,23 +16,24 @@ function AccountPage() {
   // Находим переводы для выбранного языка
   const currentTexts = translations[language]
 
-  // По умолчанию показываем форму входа
-  let pageContent = <LoginForm />
+  // Признак того, что зашёл именно администратор
+  const isAdmin = user !== null && user.email === 'admin@gmail.com'
 
-  // Если пользователь вошёл, показываем профиль или админ-панель
-  if (user !== null) {
-    if (user.email === 'admin@gmail.com') {
-      pageContent = <AdminPanel />
-    } else {
-      pageContent = <UserProfile />
-    }
+  // Админ-панель показываем на всю ширину, без заголовка страницы
+  if (isAdmin === true) {
+    return (
+      <div className="account-page account-page_admin">
+        <AdminPanel />
+      </div>
+    )
   }
 
+  // Обычный пользователь: профиль, если вошёл, иначе форма входа
   return (
     <div className="account-page">
       <div className="account-page__container">
         <h1 className="account-page__title">{currentTexts.accountPage.title}</h1>
-        {pageContent}
+        {user !== null ? <UserProfile /> : <LoginForm />}
       </div>
     </div>
   )

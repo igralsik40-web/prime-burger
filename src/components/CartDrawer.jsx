@@ -72,9 +72,25 @@ function CartDrawer() {
     setName(event.target.value)
   }
 
-  // Функция сохраняет введённый телефон
+  // Функция сохраняет введённый телефон: только цифры и + в самом начале,
+  // не больше 12 цифр (формат +996XXXXXXXXX)
   function handlePhoneChange(event) {
-    setPhone(event.target.value)
+    let value = event.target.value.replace(/[^\d+]/g, '')
+
+    // Плюс разрешён только в самом начале номера
+    if (value.startsWith('+') === false) {
+      value = value.replace(/\+/g, '')
+    } else {
+      value = '+' + value.slice(1).replace(/\+/g, '')
+    }
+
+    // Обрезаем номер, если цифр стало больше 12
+    const digits = value.replace(/\D/g, '')
+    if (digits.length > 12) {
+      value = value.slice(0, value.length - (digits.length - 12))
+    }
+
+    setPhone(value)
   }
 
   // Функция сохраняет выбранный способ получения
@@ -113,6 +129,13 @@ function CartDrawer() {
 
     if (name.trim() === '' || phone.trim() === '') {
       setError(currentTexts.cartDrawer.error)
+      return
+    }
+
+    // Номер телефона должен содержать от 10 до 13 символов
+    const phoneLength = phone.trim().length
+    if (phoneLength < 10 || phoneLength > 13) {
+      setError(currentTexts.cartDrawer.errorPhone)
       return
     }
 
@@ -282,6 +305,7 @@ function CartDrawer() {
                       placeholder={currentTexts.cartDrawer.phonePlaceholder}
                       value={phone}
                       onChange={handlePhoneChange}
+                      maxLength={13}
                     />
                   </label>
 

@@ -1,31 +1,628 @@
-.admin__header {
-  margin-bottom: 22px;
+/* Админ-панель: тёмный графитовый дашборд с боковым меню */
+
+.admin {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 24px;
+  background-color: #151924;
+  color: #e7eaf3;
+  min-height: 70vh;
 }
 
-.admin__header h2 {
-  margin: 0 0 6px;
-  font-size: 24px;
-  color: var(--text-title);
+/* ===== Боковое меню ===== */
+
+.admin__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 250px;
+  flex-shrink: 0;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
 }
 
-.admin__header p {
+.admin__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin__brand-logo {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff7a1a, #ff4d4f);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.admin__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin__brand-text strong {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.admin__brand-text span {
+  font-size: 11px;
+  color: #8b93a7;
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.admin__nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: transparent;
+  color: #aeb6c8;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin__nav-item svg {
+  flex-shrink: 0;
+}
+
+.admin__nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.admin__nav-item_active {
+  background-color: rgba(255, 122, 26, 0.14);
+  color: #ff9a4d;
+}
+
+.admin__logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff4d4f, #e63946);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.admin__logout:hover {
+  filter: brightness(1.1);
+}
+
+/* ===== Основная область ===== */
+
+.admin__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
+}
+
+.admin__topbar-titles {
+  min-width: 0;
+}
+
+.admin__title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.admin__subtitle {
   margin: 0;
-  color: var(--text-muted);
+  font-size: 13px;
+  color: #8b93a7;
 }
+
+.admin__logout_top {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.admin__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===== Пустые состояния ===== */
+
+.admin__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 20px;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  background-color: #1e2433;
+  text-align: center;
+  color: #8b93a7;
+}
+
+.admin__empty svg {
+  color: #ff7a1a;
+}
+
+.admin__empty h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.admin__empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ===== Таблицы (меню, заказы, пользователи, финансы) ===== */
+
+.admin__table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
+  overflow-x: auto;
+}
+
+.admin__table-head,
+.admin__table-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1.2fr 0.7fr 1fr 1fr 1.2fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.admin__table_dishes .admin__table-head,
+.admin__table_dishes .admin__table-row {
+  grid-template-columns: 64px 1.2fr 1fr 0.8fr 1.6fr 0.9fr;
+}
+
+.admin__table_orders .admin__table-head,
+.admin__table_orders .admin__table-row {
+  grid-template-columns: 0.8fr 1.1fr 1fr 1.7fr 0.9fr 0.9fr 1.1fr;
+}
+
+.admin__table_users .admin__table-head,
+.admin__table_users .admin__table-row {
+  grid-template-columns: 1.5fr 1.4fr 1.1fr 0.7fr 1fr 0.6fr;
+}
+
+.admin__table_finance .admin__table-head,
+.admin__table_finance .admin__table-row {
+  grid-template-columns: 1fr 1.05fr 1.05fr 1.05fr 1fr 1.1fr 1.15fr;
+}
+
+.admin__table-head {
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #8b93a7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.admin__table-row {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #dfe4ef;
+}
+
+.admin__table-row strong {
+  color: #34d399;
+}
+
+.admin__table-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Вкладка «Меню и блюда»: поиск, фильтр, таблица ===== */
+
+.admin__toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin__search {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.admin__search svg {
+  position: absolute;
+  left: 12px;
+  color: #8b93a7;
+  pointer-events: none;
+}
+
+.admin__search-input {
+  width: 100%;
+  padding: 11px 12px 11px 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #1e2433;
+  color: #e7eaf3;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+.admin__search-input:focus {
+  border-color: #ff7a1a;
+}
+
+.admin__select {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #1e2433;
+  color: #e7eaf3;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.admin__select:focus {
+  border-color: #ff7a1a;
+}
+
+.admin__dish-image {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.admin__dish-description {
+  font-size: 12px;
+  color: #8b93a7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.admin__dish-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.admin__icon-button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background-color: rgba(255, 122, 26, 0.14);
+  color: #ff9a4d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin__icon-button:hover {
+  background-color: #ff7a1a;
+  color: #ffffff;
+}
+
+.admin__icon-button_danger {
+  background-color: rgba(230, 57, 70, 0.14);
+  color: #ff8a93;
+}
+
+.admin__icon-button_danger:hover {
+  background-color: #e63946;
+  color: #ffffff;
+}
+
+.admin__icon-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ===== Вкладка «Все заказы» ===== */
+
+.admin__order-items {
+  font-size: 12px;
+  color: #aeb6c8;
+}
+
+.admin__status {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #151924;
+  color: #e7eaf3;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.admin__status_new {
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #22d3ee;
+}
+
+.admin__status_cooking {
+  border-color: rgba(255, 122, 26, 0.5);
+  color: #ff9a4d;
+}
+
+.admin__status_processing {
+  border-color: rgba(255, 122, 26, 0.5);
+  color: #ff9a4d;
+}
+
+.admin__status_delivery {
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #c084fc;
+}
+
+.admin__status_done {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #34d399;
+}
+
+.admin__status_cancelled {
+  border-color: rgba(251, 113, 133, 0.5);
+  color: #fb7185;
+}
+
+/* ===== Вкладка «Пользователи» ===== */
+
+.admin__user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin__avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22d3ee, #a855f7);
+  color: #151924;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin__role {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #aeb6c8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin__role_admin {
+  background-color: rgba(255, 122, 26, 0.16);
+  color: #ff9a4d;
+}
+
+/* ===== Вкладка «Финансы» ===== */
+
+.admin__finance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.admin__finance-card {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
+}
+
+.admin__finance-card p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.admin__finance-card strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.admin__finance-card_profit strong {
+  color: #34d399;
+}
+
+.admin__finance-card_expenses strong {
+  color: #fb7185;
+}
+
+.admin__finance-card_loss strong {
+  color: #e63946;
+}
+
+.admin__net {
+  font-weight: 700;
+}
+
+.admin__net_positive strong,
+.admin__net_positive {
+  color: #34d399;
+}
+
+.admin__net_negative strong,
+.admin__net_negative {
+  color: #e63946;
+}
+
+/* ===== Модальное окно редактирования блюда ===== */
+
+.admin__modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(8, 10, 16, 0.7);
+  backdrop-filter: blur(3px);
+}
+
+.admin__modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #1e2433;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  color: #e7eaf3;
+}
+
+.admin__modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.admin__modal-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.admin__modal-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #aeb6c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin__modal-close:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.admin__modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.admin__modal-cancel {
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: transparent;
+  color: #aeb6c8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin__modal-cancel:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+/* ===== Формы и список блюд (CRUD) ===== */
 
 .admin__form {
   padding: 22px;
-  margin-bottom: 28px;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-soft);
-  box-shadow: var(--shadow);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
 }
 
 .admin__section-title {
   margin: 0 0 14px;
-  font-size: 18px;
-  color: var(--text-title);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .admin__row {
@@ -40,7 +637,7 @@
   gap: 5px;
   flex: 1;
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8b93a7;
 }
 
 .admin__input,
@@ -48,9 +645,9 @@
   width: 100%;
   padding: 11px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-page);
-  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #151924;
+  color: #e7eaf3;
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -59,28 +656,28 @@
 
 .admin__input:focus,
 .admin__textarea:focus {
-  border-color: var(--accent);
+  border-color: #ff7a1a;
 }
 
 .admin__message {
   margin: 0 0 12px;
   padding: 9px 12px;
   border-radius: 12px;
-  background-color: var(--success-bg);
-  color: var(--success-text);
+  background-color: rgba(52, 211, 153, 0.14);
+  color: #34d399;
   font-size: 13px;
 }
 
 .admin__message_error {
-  background-color: rgba(230, 57, 70, 0.12);
-  color: #e63946;
+  background-color: rgba(230, 57, 70, 0.16);
+  color: #ff8a93;
 }
 
 .admin__submit {
   padding: 12px 18px;
   border: none;
   border-radius: 14px;
-  background-color: var(--accent);
+  background-color: #ff7a1a;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -88,7 +685,7 @@
 }
 
 .admin__submit:hover {
-  background-color: var(--accent-dark);
+  background-color: #ff8f3d;
 }
 
 .admin__list {
@@ -103,8 +700,8 @@
   gap: 14px;
   padding: 12px;
   border-radius: 18px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-soft);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
 }
 
 .admin__item-image {
@@ -120,16 +717,16 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  color: var(--text-title);
+  color: #ffffff;
 }
 
 .admin__item-info span {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8b93a7;
 }
 
 .admin__item-price {
-  color: var(--accent) !important;
+  color: #ff9a4d !important;
   font-weight: 700;
 }
 
@@ -144,9 +741,9 @@
   width: 84px;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-page);
-  color: var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #151924;
+  color: #ff9a4d;
   font-size: 13px;
   font-weight: 700;
   font-family: inherit;
@@ -154,7 +751,7 @@
 }
 
 .admin__price-input:focus {
-  border-color: var(--accent);
+  border-color: #ff7a1a;
 }
 
 .admin__save {
@@ -162,8 +759,8 @@
   height: 30px;
   border: none;
   border-radius: 9px;
-  background-color: var(--accent-soft);
-  color: var(--accent-dark);
+  background-color: rgba(255, 122, 26, 0.16);
+  color: #ff9a4d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +768,7 @@
 }
 
 .admin__save:hover {
-  background-color: var(--accent);
+  background-color: #ff7a1a;
   color: #ffffff;
 }
 
@@ -188,7 +785,7 @@
   border: none;
   border-radius: 10px;
   background-color: transparent;
-  color: #e63946;
+  color: #ff8a93;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,11 +793,104 @@
 }
 
 .admin__delete:hover {
-  background-color: rgba(230, 57, 70, 0.12);
+  background-color: rgba(230, 57, 70, 0.16);
+}
+
+/* ===== Адаптивность ===== */
+
+@media (max-width: 1100px) {
+  .admin__finance {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* На планшетах и телефонах боковое меню превращается в верхнее меню вкладок */
+@media (max-width: 900px) {
+  .admin {
+    flex-direction: column;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .admin__sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .admin__brand {
+    display: none;
+  }
+
+  .admin__nav {
+    flex-direction: row;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .admin__nav-item {
+    width: auto;
+    flex-shrink: 0;
+    padding: 9px 12px;
+  }
+
+  .admin__logout {
+    width: auto;
+    flex-shrink: 0;
+    padding: 9px 14px;
+  }
+
+  .admin__topbar {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .admin__logout_top {
+    order: -1;
+    margin-left: auto;
+  }
 }
 
 @media (max-width: 600px) {
   .admin__row {
     flex-direction: column;
+  }
+
+  .admin__finance {
+    grid-template-columns: 1fr;
+  }
+
+  .admin__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin__table-head {
+    display: none;
+  }
+
+  .admin__table-row,
+  .admin__table_dishes .admin__table-row,
+  .admin__table_orders .admin__table-row,
+  .admin__table_users .admin__table-row,
+  .admin__table_finance .admin__table-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .admin__table-row span::before {
+    content: attr(data-label) ': ';
+    color: #8b93a7;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .admin__table-row span[data-label='']::before {
+    content: none;
   }
 }

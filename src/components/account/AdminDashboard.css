@@ -1,0 +1,232 @@
+/* Дашборд админ-панели: тёмные графитовые карточки и яркие акценты */
+
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ===== KPI-карточки ===== */
+
+.dash-kpi {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.dash-kpi__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.dash-kpi__info {
+  min-width: 0;
+}
+
+.dash-kpi__label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.dash-kpi__value {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.dash-kpi__hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #6f7789;
+}
+
+.dash-kpi__growth {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dash-kpi__ring {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+}
+
+.dash-kpi__ring-text {
+  font-size: 13px;
+  font-weight: 800;
+  fill: #ffffff;
+}
+
+/* ===== Карточки диаграмм ===== */
+
+.dash-charts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #1e2433;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.dash-card__head {
+  margin-bottom: 14px;
+}
+
+.dash-card__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.dash-card__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: #6f7789;
+}
+
+/* ===== Круговая диаграмма (Donut) ===== */
+
+.dash-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.dash-donut__svg {
+  width: 170px;
+  height: 170px;
+}
+
+.dash-donut__center-value {
+  font-size: 20px;
+  font-weight: 800;
+  fill: #ffffff;
+}
+
+.dash-donut__center-label {
+  font-size: 7px;
+  fill: #8b93a7;
+}
+
+.dash-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-legend_row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.dash-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #c7cddb;
+}
+
+.dash-legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dash-legend__name {
+  flex: 1;
+}
+
+.dash-legend__value {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ===== Столбчатая диаграмма (Bar) ===== */
+
+.dash-bars,
+.dash-line {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dash-bars__axis {
+  font-size: 9px;
+  fill: #6f7789;
+}
+
+.dash-bars__value {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+.dash-bars__day {
+  font-size: 11px;
+  fill: #8b93a7;
+}
+
+.dash-line__month {
+  font-size: 11px;
+  fill: #8b93a7;
+}
+
+/* ===== Адаптивность ===== */
+
+@media (max-width: 1200px) {
+  .dash-kpi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dash-charts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .dash-kpi {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-kpi__value {
+    font-size: 20px;
+  }
+}

@@ -12,7 +12,9 @@ function Header() {
     <header className="header">
       <div className="header__container">
         <Logo />
-        <NavLinks />
+        <div className="header__nav">
+          <NavLinks />
+        </div>
         <div className="header__right">
           <LanguageSwitcher />
           <ThemeToggle />

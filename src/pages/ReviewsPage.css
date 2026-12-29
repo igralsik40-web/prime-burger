@@ -40,6 +40,17 @@
   color: var(--text-muted);
 }
 
+.reviews-page__empty {
+  margin: 0 0 24px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  background-color: var(--bg-soft);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
 .reviews-page__layout {
   display: grid;
   grid-template-columns: 380px 1fr;

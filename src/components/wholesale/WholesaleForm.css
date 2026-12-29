@@ -58,6 +58,11 @@
   border-color: var(--accent);
 }
 
+.wholesale-form__textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
 .wholesale-form__submit {
   grid-column: span 2;
   display: inline-flex;
@@ -77,6 +82,11 @@
 
 .wholesale-form__submit:hover {
   background-color: var(--accent-dark);
+}
+
+.wholesale-form__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .wholesale-form__success {

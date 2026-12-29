@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux'
-import { Clock, MapPin, Phone } from 'lucide-react'
+import { Clock, MapPin, Phone, Wallet } from 'lucide-react'
 import { translations } from '../../data/translations'
 import './RetailCard.css'
 
@@ -42,10 +42,31 @@ function RetailCard({ branch, image }) {
           </span>
         </div>
 
+        <div className="retail-card__row">
+          <Wallet size={17} className="retail-card__icon" />
+          <span>
+            <strong>{text.averageCheck}:</strong> {branch.avgCheck}{' '}
+            {currentTexts.currency}
+          </span>
+        </div>
+
         <a href={'tel:' + branch.phone} className="retail-card__phone">
           <Phone size={17} />
           {branch.phone}
         </a>
+
+        {/* Особенности филиала: что где есть */}
+        {Array.isArray(branch.features) && branch.features.length > 0 ? (
+          <div className="retail-card__features">
+            {branch.features.map(function (featureKey) {
+              return (
+                <span key={featureKey} className="retail-card__feature">
+                  {text.features[featureKey]}
+                </span>
+              )
+            })}
+          </div>
+        ) : null}
       </div>
     </article>
   )

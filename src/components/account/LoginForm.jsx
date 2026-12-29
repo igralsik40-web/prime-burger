@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { Eye, EyeOff } from 'lucide-react'
 import { authActions } from '../../store/authSlice'
 import { translations } from '../../data/translations'
 import './LoginForm.css'
@@ -24,7 +25,17 @@ function LoginForm() {
   // Состояния полей формы и кнопки «Показать пароль»
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [phone, setPhone] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+
+  // При каждом открытии формы очищаем поля: браузер не должен
+  // запоминать и подставлять прошлый логин и пароль после выхода
+  useEffect(function () {
+    setEmail('')
+    setPassword('')
+    setPhone('')
+    setShowPassword(false)
+  }, [])
 
   // Текст ошибки, если пользователь ввёл неверные данные
   const [error, setError] = useState('')
@@ -47,6 +58,24 @@ function LoginForm() {
   // Функция сохраняет введённый пароль
   function handlePasswordChange(event) {
     setPassword(event.target.value)
+  }
+
+  // Функция сохраняет введённый телефон: только цифры и + в самом начале
+  function handlePhoneChange(event) {
+    let value = event.target.value.replace(/[^\d+]/g, '')
+
+    if (value.startsWith('+') === false) {
+      value = value.replace(/\+/g, '')
+    } else {
+      value = '+' + value.slice(1).replace(/\+/g, '')
+    }
+
+    const digits = value.replace(/\D/g, '')
+    if (digits.length > 12) {
+      value = value.slice(0, value.length - (digits.length - 12))
+    }
+
+    setPhone(value)
   }
 
   // Функция показывает или скрывает пароль
@@ -86,8 +115,14 @@ function LoginForm() {
           email: cleanEmail,
           password: password,
           name: cleanEmail.split('@')[0],
+          phone: phone.trim(),
         }),
       )
+
+      // очищаем форму после регистрации
+      setEmail('')
+      setPassword('')
+      setPhone('')
       return
     }
 
@@ -159,39 +194,72 @@ function LoginForm() {
         </button>
       </div>
 
-      <form className="login-form__form" onSubmit={handleSubmit}>
+      <form className="login-form__form" onSubmit={handleSubmit} autoComplete="off">
         <label className="login-form__label">
           {currentTexts.accountPage.email}
+          {/* Нестандартное имя поля: браузер не узнает его как email
+              и не будет автозаполнять старым логином после выхода */}
           <input
             type="email"
+            name="pb-user-field"
             className="login-form__input"
             placeholder="example@gmail.com"
             value={email}
             onChange={handleEmailChange}
+            autoComplete="off"
           />
         </label>
 
         <label className="login-form__label">
           {currentTexts.accountPage.password}
           <div className="login-form__password-row">
+            {/* Нестандартное имя поля: браузер не узнает его как пароль
+                и не будет автозаполнять старым паролем после выхода */}
             <input
               type={passwordType}
-              className="login-form__input"
+              name="pb-secret-field"
+              className="login-form__input login-form__input_password"
               placeholder="••••••••"
               value={password}
               onChange={handlePasswordChange}
+              autoComplete="new-password"
             />
             <button
               type="button"
-              className="login-form__show"
+              className="login-form__eye"
               onClick={handleToggleShowPassword}
+              aria-label={
+                showPassword === true
+                  ? currentTexts.accountPage.hide
+                  : currentTexts.accountPage.show
+              }
+              title={
+                showPassword === true
+                  ? currentTexts.accountPage.hide
+                  : currentTexts.accountPage.show
+              }
             >
-              {showPassword === true
-                ? currentTexts.accountPage.hide
-                : currentTexts.accountPage.show}
+              {showPassword === true ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </label>
+
+        {/* Поле телефона нужно только при регистрации */}
+        {isRegister === true ? (
+          <label className="login-form__label">
+            {currentTexts.admin.users.phone}
+            <input
+              type="tel"
+              name="pb-phone-field"
+              className="login-form__input"
+              placeholder="+996 ___ ___ ___"
+              value={phone}
+              onChange={handlePhoneChange}
+              maxLength={13}
+              autoComplete="off"
+            />
+          </label>
+        ) : null}
 
         {/* Показываем ошибку, если вход или регистрация не удались */}
         {error !== '' ? <p className="login-form__error">{error}</p> : null}

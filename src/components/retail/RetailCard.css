@@ -16,7 +16,7 @@
 
 .retail-card__image-wrap {
   position: relative;
-  height: 200px;
+  height: 190px;
   overflow: hidden;
   background-color: var(--bg-page);
 }
@@ -24,8 +24,9 @@
 .retail-card__image {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 190px;
   object-fit: cover;
+  object-position: center;
   transition: transform 0.3s;
 }
 
@@ -92,4 +93,21 @@
 
 .retail-card__phone:hover {
   color: var(--accent-dark);
+}
+
+/* Особенности филиала: парковка, терраса, детская зона, Wi-Fi */
+.retail-card__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.retail-card__feature {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 700;
 }

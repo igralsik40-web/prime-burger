@@ -26,9 +26,11 @@ function UserProfile() {
     return order.email === user.email
   })
 
-  // Функция выходит из аккаунта
+  // Функция выходит из аккаунта и полностью очищает данные входа
   function handleLogout() {
     dispatch(authActions.logout())
+    localStorage.removeItem('primeBurgerUser')
+    sessionStorage.removeItem('primeBurgerUser')
   }
 
   return (
