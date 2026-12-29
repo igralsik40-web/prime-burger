@@ -4,7 +4,7 @@ import { Flame } from 'lucide-react'
 import { translations } from '../../data/translations'
 import './Logo.css'
 
-// Логотип сайта и кнопка «Меню»
+// Логотип сайта: иконка и название бренда
 function Logo() {
   // Берём текущий язык из хранилища Redux
   const language = useSelector((state) => state.ui.language)
@@ -24,10 +24,6 @@ function Logo() {
           <Flame size={22} />
         </span>
         <span className="logo__title">{currentTexts.brand}</span>
-      </Link>
-
-      <Link to="/" className="logo__menu-button" onClick={handleScrollTop}>
-        {currentTexts.menu}
       </Link>
     </div>
   )

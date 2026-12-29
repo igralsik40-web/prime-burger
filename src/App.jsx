@@ -23,16 +23,34 @@ function AppLayout() {
   // Берём текущего пользователя из хранилища Redux
   const user = useSelector((state) => state.auth.user)
 
-  // Админ-панель открывается по адресу /admin, а также на /account под админом
-  const isAdmin =
-    user !== null && user.email === 'admin@gmail.com'
+  // Признак того, что зашёл именно администратор
+  const isAdmin = user !== null && user.email === 'admin@gmail.com'
+
+  // Админ-панель (без клиентской шапки и футера) показываем только когда
+  // зашёл именно админ: на /admin или на /account под его аккаунтом
   const isAdminPanel =
-    location.pathname === '/admin' ||
-    (location.pathname === '/account' && isAdmin === true)
+    isAdmin === true &&
+    (location.pathname === '/admin' || location.pathname === '/account')
+
+  // Берём тему сайта и тему админ-панели из хранилища Redux
+  const theme = useSelector((state) => state.ui.theme)
+  const adminTheme = useSelector((state) => state.ui.adminTheme)
+
+  // Активная тема: в админ-панели — тема админки, на сайте — тема сайта.
+  // Они независимы друг от друга
+  const activeTheme = isAdminPanel === true ? adminTheme : theme
+
+  // Каждый раз при смене темы записываем её в атрибут тега body
+  // и в атрибут тега html: так тема не сбрасывается на дневную после F5
+  useEffect(() => {
+    document.body.setAttribute('data-theme', activeTheme)
+    document.documentElement.setAttribute('data-theme', activeTheme)
+  }, [activeTheme])
 
   return (
     <div className="app">
-      <Header />
+      {/* В админ-панели клиентскую шапку не показываем: панель занимает весь экран */}
+      {isAdminPanel === false ? <Header /> : null}
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -59,14 +77,6 @@ function AppLayout() {
 
 // Главный компонент приложения: шапка, страницы и переключение темы
 function App() {
-  // Берём текущую тему из хранилища Redux
-  const theme = useSelector((state) => state.ui.theme)
-
-  // Каждый раз при смене темы записываем её в атрибут тега body
-  useEffect(() => {
-    document.body.setAttribute('data-theme', theme)
-  }, [theme])
-
   return (
     // ОбёрткаErrorBoundary ловит любую ошибку внутри приложения
     // и показывает запасной экран вместо пустой страницы

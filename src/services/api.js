@@ -1,9 +1,25 @@
 // Сервис для работы с настоящим REST API.
 // Запросы уходят на бесплатный тестовый сервер jsonplaceholder.typicode.com/posts,
 // поэтому их видно во вкладке Network в инструментах разработчика браузера (F12).
+//
+// Дополнительно здесь настроено общее облачное хранилище на JSONBin.io:
+// в нём лежат заказы, заявки кейтеринга и пользователи, чтобы их видели
+// все устройства и все пользователи сразу.
 
 // Адрес тестового сервера: он отдаёт список постов и умеет их менять
 const API_URL = 'https://jsonplaceholder.typicode.com/posts'
+
+// Постоянный URL общего облачного хранилища JSONBin (один на все устройства).
+// В бине лежит объект { orders, cateringRequests, users }.
+const CLOUD_BIN_URL = 'https://api.jsonbin.io/v3/b/6b33b41120bef432c74bc496'
+
+// Ключ доступа к приватному бину: без него сервер отдаёт ошибку 401
+const CLOUD_MASTER_KEY =
+  '$2a$10$CDI9Isw85zNLtSkwrCFxGOgLOhZqWWIgbFc1ea/fkK/x/o3GUwPJ2'
+
+// Резервный ключ localStorage: общие данные дублируются сюда,
+// чтобы интерфейс отвечал мгновенно и работал без интернета
+const SHARED_CACHE_KEY = 'primeBurgerSharedData'
 
 // Общая функция-обёртка над fetch: отправляет запрос и проверяет ответ сервера.
 // Если сервер ответил ошибкой, функция выбрасывает исключение с кодом ответа.
@@ -57,3 +73,209 @@ export async function updatePost(postId, changes) {
 export async function deletePost(postId) {
   return sendRequest(API_URL + '/' + postId, 'DELETE')
 }
+
+// ===== Общее облачное хранилище (JSONBin.io) =====
+// Здесь хранятся общие данные: заказы, заявки кейтеринга и пользователи.
+// JSONBin отдаёт ответ вида { record: {...}, metadata: {...} },
+// поэтому сами данные лежат внутри поля record.
+
+// Пустой объект данных по умолчанию: если облако ещё пустое или недоступно
+function emptySharedData() {
+  return {
+    orders: [],
+    cateringRequests: [],
+    users: [],
+  }
+}
+
+// Приводит данные из облака к безопасному виду: три массива, без мусора
+function normalizeSharedData(raw) {
+  const source = raw === null || raw === undefined ? {} : raw
+
+  return {
+    orders: Array.isArray(source.orders) ? source.orders : [],
+    cateringRequests: Array.isArray(source.cateringRequests)
+      ? source.cateringRequests
+      : [],
+    users: Array.isArray(source.users) ? source.users : [],
+  }
+}
+
+// Резервный кэш: читает общие данные из localStorage
+function readSharedCache() {
+  const saved = localStorage.getItem(SHARED_CACHE_KEY)
+
+  if (saved === null) {
+    return null
+  }
+
+  try {
+    return normalizeSharedData(JSON.parse(saved))
+  } catch {
+    return null
+  }
+}
+
+// Резервный кэш: сохраняет общие данные в localStorage
+function writeSharedCache(sharedData) {
+  localStorage.setItem(SHARED_CACHE_KEY, JSON.stringify(sharedData))
+}
+
+// GET: читает актуальные общие данные из облака.
+// Если облако недоступно, берёт резервную копию из localStorage.
+export async function fetchSharedData() {
+  try {
+    const response = await fetch(CLOUD_BIN_URL + '/latest', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': CLOUD_MASTER_KEY,
+      },
+    })
+
+    if (response.ok === false) {
+      return readSharedCache()
+    }
+
+    const data = await response.json()
+
+    // JSONBin присылает записи внутри поля record
+    const sharedData = normalizeSharedData(data.record)
+
+    // Обновляем резервную копию, чтобы данные были и без интернета
+    writeSharedCache(sharedData)
+
+    return sharedData
+  } catch {
+    // Сеть упала: показываем то, что есть в резервном кэше
+    return readSharedCache()
+  }
+}
+
+// PUT: отправляет общие данные в облако целиком.
+// Возвращает true, если сервер принял запись, иначе false.
+export async function saveSharedData(sharedData) {
+  const safeData = normalizeSharedData(sharedData)
+
+  // Кэш пишем сразу: интерфейс обновляется мгновенно, даже без сети
+  writeSharedCache(safeData)
+
+  try {
+    const response = await fetch(CLOUD_BIN_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': CLOUD_MASTER_KEY,
+      },
+      body: JSON.stringify(safeData),
+    })
+
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+// ===== Добавление записи в общее хранилище =====
+// Схема одна для всех: читаем актуальные данные из облака, добавляем запись
+// в нужный массив и отправляем весь объект обратно.
+
+// Добавляет запись в указанный массив общего хранилища
+async function pushSharedRecord(fieldName, record) {
+  const sharedData = await fetchSharedData()
+  const current =
+    sharedData === null ? emptySharedData() : normalizeSharedData(sharedData)
+
+  const list = current[fieldName]
+  list.unshift(record)
+
+  current[fieldName] = list
+
+  return saveSharedData(current)
+}
+
+// Удаляет запись из указанного массива общего хранилища по id
+async function removeSharedRecord(fieldName, recordId) {
+  const sharedData = await fetchSharedData()
+  const current =
+    sharedData === null ? emptySharedData() : normalizeSharedData(sharedData)
+
+  current[fieldName] = current[fieldName].filter(function (item) {
+    return item.id !== recordId
+  })
+
+  return saveSharedData(current)
+}
+
+// Заказ: добавить новый заказ в общее хранилище
+export function pushOrder(order) {
+  return pushSharedRecord('orders', order)
+}
+
+// Заказ: удалить заказ из общего хранилища
+export function removeOrder(orderId) {
+  return removeSharedRecord('orders', orderId)
+}
+
+// Заказ: сменить статус заказа в общем хранилище
+export async function setSharedOrderStatus(orderId, status) {
+  const sharedData = await fetchSharedData()
+
+  if (sharedData === null) {
+    return false
+  }
+
+  const current = normalizeSharedData(sharedData)
+  let isFound = false
+
+  for (let i = 0; i < current.orders.length; i++) {
+    if (current.orders[i].id === orderId) {
+      current.orders[i].status = status
+      isFound = true
+    }
+  }
+
+  // Заказ не найден в облаке: записываем без изменений
+  if (isFound === false) {
+    return saveSharedData(current)
+  }
+
+  return saveSharedData(current)
+}
+
+// Заявка кейтеринга: добавить заявку в общее хранилище
+export function pushCateringRequest(request) {
+  return pushSharedRecord('cateringRequests', request)
+}
+
+// Заявка кейтеринга: удалить заявку из общего хранилища
+export function removeCateringRequestCloud(requestId) {
+  return removeSharedRecord('cateringRequests', requestId)
+}
+
+// Заявка кейтеринга: сменить статус заявки в общем хранилище
+export async function setSharedCateringStatus(requestId, status) {
+  const sharedData = await fetchSharedData()
+
+  if (sharedData === null) {
+    return false
+  }
+
+  const current = normalizeSharedData(sharedData)
+
+  for (let i = 0; i < current.cateringRequests.length; i++) {
+    if (current.cateringRequests[i].id === requestId) {
+      current.cateringRequests[i].status = status
+    }
+  }
+
+  return saveSharedData(current)
+}
+
+// Пользователь: добавить нового пользователя в общее хранилище
+export function pushUser(user) {
+  return pushSharedRecord('users', user)
+}
+
+// Экспортируем пустые данные для инициализации в других местах
+export { emptySharedData, normalizeSharedData, readSharedCache, writeSharedCache }

@@ -1,30 +1,35 @@
-/* Админ-панель: тёмный графитовый дашборд с боковым меню */
+/* Админ-панель: дашборд на весь экран (цвета зависят от темы) */
 
 .admin {
   display: flex;
   align-items: stretch;
   gap: 20px;
-  max-width: 1280px;
-  margin: 0 auto;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
   padding: 24px;
-  border-radius: 24px;
-  background-color: #151924;
-  color: #e7eaf3;
-  min-height: 70vh;
+  border-radius: 0;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
 }
 
-/* ===== Боковое меню ===== */
+/* ===== Боковое меню (закреплено при прокрутке) ===== */
 
 .admin__sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
   gap: 18px;
   width: 250px;
-  flex-shrink: 0;
   padding: 18px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
 }
 
 .admin__brand {
@@ -32,7 +37,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--admin-border);
 }
 
 .admin__brand-logo {
@@ -57,12 +62,12 @@
 
 .admin__brand-text strong {
   font-size: 14px;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__brand-text span {
   font-size: 11px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__nav {
@@ -81,7 +86,7 @@
   border: none;
   border-radius: 12px;
   background-color: transparent;
-  color: #aeb6c8;
+  color: var(--admin-text-muted);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
@@ -94,8 +99,8 @@
 }
 
 .admin__nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  background-color: var(--admin-hover);
+  color: var(--admin-text);
 }
 
 .admin__nav-item_active {
@@ -140,8 +145,8 @@
   gap: 16px;
   padding: 16px 18px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
 }
 
 .admin__topbar-titles {
@@ -152,19 +157,114 @@
   margin: 0 0 4px;
   font-size: 20px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__subtitle {
   margin: 0;
   font-size: 13px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__logout_top {
   flex-shrink: 0;
   padding: 10px 16px;
   font-size: 13px;
+}
+
+/* ===== Контролы в шапке админки: тема и язык ===== */
+
+.admin__topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.admin__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin__control:hover {
+  border-color: #ff7a1a;
+  color: #ff9a4d;
+}
+
+.admin__control svg {
+  color: #ff9a4d;
+}
+
+.admin__lang {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background-color: var(--admin-bg);
+}
+
+.admin__lang-button {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 9px;
+  background-color: transparent;
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin__lang-button:hover {
+  color: var(--admin-text);
+}
+
+.admin__lang-button_active {
+  background-color: rgba(255, 122, 26, 0.16);
+  color: #ff9a4d;
+}
+
+/* ===== Кнопка «+ Добавить блюдо» ===== */
+
+.admin__add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 14px;
+  background-color: #ff7a1a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin__add-button:hover {
+  background-color: #ff8f3d;
+}
+
+/* Отступ между textarea «Описание» и кнопкой в модалке добавления */
+.admin__modal-actions_add {
+  margin-top: 20px;
+  gap: 16px;
 }
 
 .admin__panel {
@@ -182,10 +282,10 @@
   gap: 8px;
   padding: 48px 20px;
   border-radius: 20px;
-  border: 1px dashed rgba(255, 255, 255, 0.15);
-  background-color: #1e2433;
+  border: 1px dashed var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
   text-align: center;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__empty svg {
@@ -195,7 +295,7 @@
 .admin__empty h3 {
   margin: 0;
   font-size: 17px;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__empty p {
@@ -211,8 +311,8 @@
   gap: 6px;
   padding: 16px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
   overflow-x: auto;
 }
 
@@ -243,13 +343,18 @@
 
 .admin__table_finance .admin__table-head,
 .admin__table_finance .admin__table-row {
-  grid-template-columns: 1fr 1.05fr 1.05fr 1.05fr 1fr 1.1fr 1.15fr;
+  grid-template-columns: 1.1fr 0.7fr 1.05fr 1.05fr 1.05fr 1.15fr;
+}
+
+.admin__table_operations .admin__table-head,
+.admin__table_operations .admin__table-row {
+  grid-template-columns: 1.2fr 1.4fr 0.9fr 1fr;
 }
 
 .admin__table-head {
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.04);
-  color: #8b93a7;
+  background-color: var(--admin-hover);
+  color: var(--admin-text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -258,8 +363,8 @@
 
 .admin__table-row {
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: #dfe4ef;
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
 }
 
 .admin__table-row strong {
@@ -289,7 +394,7 @@
 .admin__search svg {
   position: absolute;
   left: 12px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
   pointer-events: none;
 }
 
@@ -297,9 +402,9 @@
   width: 100%;
   padding: 11px 12px 11px 38px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: #1e2433;
-  color: #e7eaf3;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
+  color: var(--admin-text);
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -312,9 +417,9 @@
 .admin__select {
   padding: 11px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: #1e2433;
-  color: #e7eaf3;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
+  color: var(--admin-text);
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -335,7 +440,7 @@
 
 .admin__dish-description {
   font-size: 12px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -385,16 +490,16 @@
 
 .admin__order-items {
   font-size: 12px;
-  color: #aeb6c8;
+  color: var(--admin-text-muted);
 }
 
 .admin__status {
   width: 100%;
   padding: 7px 8px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background-color: #151924;
-  color: #e7eaf3;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
   font-size: 12px;
   font-weight: 600;
   font-family: inherit;
@@ -448,7 +553,7 @@
   place-items: center;
   border-radius: 50%;
   background: linear-gradient(135deg, #22d3ee, #a855f7);
-  color: #151924;
+  color: var(--admin-bg);
   font-size: 12px;
   font-weight: 800;
 }
@@ -457,8 +562,8 @@
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #aeb6c8;
+  background-color: var(--admin-hover);
+  color: var(--admin-text-muted);
   font-size: 11px;
   font-weight: 700;
 }
@@ -479,8 +584,8 @@
 .admin__finance-card {
   padding: 18px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
 }
 
 .admin__finance-card p {
@@ -489,13 +594,13 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__finance-card strong {
   font-size: 20px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__finance-card_profit strong {
@@ -548,10 +653,10 @@
   gap: 12px;
   padding: 22px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  color: #e7eaf3;
+  color: var(--admin-text);
 }
 
 .admin__modal-head {
@@ -565,7 +670,7 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__modal-close {
@@ -573,8 +678,8 @@
   height: 34px;
   border: none;
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.06);
-  color: #aeb6c8;
+  background-color: var(--admin-hover);
+  color: var(--admin-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -582,8 +687,8 @@
 }
 
 .admin__modal-close:hover {
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background-color: var(--admin-border);
+  color: var(--admin-text);
 }
 
 .admin__modal-actions {
@@ -596,17 +701,17 @@
 .admin__modal-cancel {
   padding: 12px 18px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--admin-border);
   background-color: transparent;
-  color: #aeb6c8;
+  color: var(--admin-text-muted);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .admin__modal-cancel:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  border-color: var(--admin-text-muted);
+  color: var(--admin-text);
 }
 
 /* ===== Формы и список блюд (CRUD) ===== */
@@ -614,15 +719,15 @@
 .admin__form {
   padding: 22px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
 }
 
 .admin__section-title {
   margin: 0 0 14px;
   font-size: 17px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__row {
@@ -637,7 +742,7 @@
   gap: 5px;
   flex: 1;
   font-size: 13px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__input,
@@ -645,9 +750,9 @@
   width: 100%;
   padding: 11px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: #151924;
-  color: #e7eaf3;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -700,8 +805,8 @@
   gap: 14px;
   padding: 12px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
 }
 
 .admin__item-image {
@@ -717,12 +822,12 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .admin__item-info span {
   font-size: 13px;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .admin__item-price {
@@ -741,8 +846,8 @@
   width: 84px;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: #151924;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-bg);
   color: #ff9a4d;
   font-size: 13px;
   font-weight: 700;
@@ -813,12 +918,15 @@
   }
 
   .admin__sidebar {
+    position: static;
+    height: auto;
     width: 100%;
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 12px;
     overflow-x: auto;
+    overflow-y: visible;
   }
 
   .admin__brand {
@@ -846,6 +954,10 @@
   .admin__topbar {
     flex-wrap: wrap;
     padding: 14px;
+  }
+
+  .admin__topbar-controls {
+    flex-wrap: wrap;
   }
 
   .admin__logout_top {
@@ -876,7 +988,8 @@
   .admin__table_dishes .admin__table-row,
   .admin__table_orders .admin__table-row,
   .admin__table_users .admin__table-row,
-  .admin__table_finance .admin__table-row {
+  .admin__table_finance .admin__table-row,
+  .admin__table_operations .admin__table-row {
     grid-template-columns: 1fr;
     gap: 4px;
     padding: 12px;
@@ -884,7 +997,7 @@
 
   .admin__table-row span::before {
     content: attr(data-label) ': ';
-    color: #8b93a7;
+    color: var(--admin-text-muted);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;

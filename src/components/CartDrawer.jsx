@@ -5,6 +5,7 @@ import { CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react
 import { cartActions } from '../store/cartSlice'
 import { authActions } from '../store/authSlice'
 import { uiActions } from '../store/uiSlice'
+import { pushOrder } from '../services/api'
 import { translations } from '../data/translations'
 import DishImage from './home/DishImage'
 import './CartDrawer.css'
@@ -159,6 +160,12 @@ function CartDrawer() {
 
     dispatch(authActions.addOrder(order))
     dispatch(cartActions.clearCart())
+
+    // Отправляем заказ в общее облачное хранилище, чтобы он появился
+    // у администратора на любом устройстве. Кэш localStorage уже обновлён
+    // редьюсером addOrder, поэтому интерфейс не ждёт ответ сервера
+    pushOrder(order)
+
     setIsSuccess(true)
     setError('')
   }

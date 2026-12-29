@@ -15,6 +15,13 @@
   --success-text: #1f7a3d;
   --shadow: 0 10px 30px rgba(42, 26, 18, 0.12);
   --footer-bg: #17110d;
+  /* Переменные для админ-панели (светлая тема) */
+  --admin-bg: #f5f7fa;
+  --admin-sidebar-bg: #ffffff;
+  --admin-text: #2a1a12;
+  --admin-text-muted: #6b7280;
+  --admin-border: #e5e7eb;
+  --admin-hover: #f3f4f6;
 }
 
 /* Цвета тёмной темы */
@@ -35,6 +42,13 @@ body[data-theme='dark'] {
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   /* В тёмной теме футер делаем чуть темнее фона страницы, чтобы он не сливался */
   --footer-bg: #0f0a07;
+  /* Переменные для админ-панели (тёмная тема) */
+  --admin-bg: #151924;
+  --admin-sidebar-bg: #1e2433;
+  --admin-text: #e7eaf3;
+  --admin-text-muted: #8b93a7;
+  --admin-border: rgba(255, 255, 255, 0.06);
+  --admin-hover: rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -42,11 +56,13 @@ body[data-theme='dark'] {
 }
 
 /* Страница не растёт по горизонтали на телефонах:
-   нет «белой полосы» справа и горизонтальной прокрутки */
+   нет «белой полосы» справа и горизонтальной прокрутки.
+   Важно: используем clip, а не hidden — hidden создаёт контейнер прокрутки
+   и ломает position: sticky у сайдбара админ-панели */
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {

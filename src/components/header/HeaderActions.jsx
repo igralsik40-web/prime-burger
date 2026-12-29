@@ -47,14 +47,16 @@ function HeaderActions() {
         type="button"
         className="actions__button"
         title={currentTexts.favorites}
+        aria-label={currentTexts.favorites}
         onClick={handleOpenFavorites}
       >
         <Heart size={20} />
-        <span className="actions__label">{currentTexts.favorites}</span>
 
-        {/* Счётчик избранного показываем только если там что-то есть */}
+        {/* Оранжевый бейдж избранного показываем только если там что-то есть */}
         {favoriteIds.length > 0 ? (
-          <span className="actions__count">{favoriteIds.length}</span>
+          <span className="actions__count actions__count_favorite">
+            {favoriteIds.length}
+          </span>
         ) : null}
       </button>
 
@@ -62,22 +64,22 @@ function HeaderActions() {
         type="button"
         className="actions__button"
         title={currentTexts.account}
+        aria-label={currentTexts.account}
         onClick={handleOpenAccount}
       >
         <User size={20} />
-        <span className="actions__label">{currentTexts.account}</span>
       </button>
 
       <button
         type="button"
         className="actions__button actions__button_cart"
         title={currentTexts.cart}
+        aria-label={currentTexts.cart}
         onClick={handleOpenCart}
       >
         <ShoppingCart size={20} />
-        <span className="actions__label">{currentTexts.cart}</span>
 
-        {/* Счётчик показываем только если в корзине что-то есть */}
+        {/* Контрастный бейдж корзины показываем только если там что-то есть */}
         {cartCount > 0 ? (
           <span className="actions__count">{cartCount}</span>
         ) : null}

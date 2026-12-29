@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Eye, EyeOff } from 'lucide-react'
 import { authActions } from '../../store/authSlice'
+import { pushUser } from '../../services/api'
 import { translations } from '../../data/translations'
 import './LoginForm.css'
 
@@ -96,6 +97,17 @@ function LoginForm() {
 
     // Если режим регистрации, проверяем, нет ли такого пользователя
     if (isRegister === true) {
+      // Собираем нового пользователя сразу здесь, чтобы отправить его
+      // и в локальное хранилище, и в общее облако
+      const newUser = {
+        email: cleanEmail,
+        password: password,
+        name: cleanEmail.split('@')[0],
+        phone: phone.trim(),
+        role: 'user',
+        registeredAt: new Date().toLocaleDateString(),
+      }
+
       let userExists = false
 
       for (let i = 0; i < users.length; i++) {
@@ -110,14 +122,11 @@ function LoginForm() {
       }
 
       // Регистрируем нового пользователя и сразу входим под ним
-      dispatch(
-        authActions.register({
-          email: cleanEmail,
-          password: password,
-          name: cleanEmail.split('@')[0],
-          phone: phone.trim(),
-        }),
-      )
+      dispatch(authActions.register(newUser))
+
+      // Отправляем пользователя в общее облачное хранилище,
+      // чтобы он появился во вкладке «Пользователи» у администратора
+      pushUser(newUser)
 
       // очищаем форму после регистрации
       setEmail('')

@@ -4,7 +4,7 @@ import { uiActions } from '../../store/uiSlice'
 import { translations } from '../../data/translations'
 import './ThemeToggle.css'
 
-// Кнопка переключения темы: день или ночь
+// Кнопка переключения темы: день или ночь (иконка с подсказкой)
 function ThemeToggle() {
   // Отправляем действия в хранилище Redux
   const dispatch = useDispatch()
@@ -29,10 +29,10 @@ function ThemeToggle() {
     isDark = true
   }
 
-  // Выбираем текст для кнопки в зависимости от темы
-  let buttonText = currentTexts.day
+  // Текст подсказки в зависимости от темы
+  let titleText = currentTexts.day
   if (isDark === true) {
-    buttonText = currentTexts.night
+    titleText = currentTexts.night
   }
 
   return (
@@ -40,10 +40,10 @@ function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={handleToggleTheme}
-      title={buttonText}
+      title={titleText}
+      aria-label={titleText}
     >
       {isDark ? <Moon size={18} /> : <Sun size={18} />}
-      <span className="theme-toggle__text">{buttonText}</span>
     </button>
   )
 }

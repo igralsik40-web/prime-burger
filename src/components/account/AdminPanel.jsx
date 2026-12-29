@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -12,6 +12,9 @@ import {
   LogOut,
   Search,
   Pencil,
+  Plus,
+  Sun,
+  Moon,
   X,
 } from 'lucide-react'
 import {
@@ -20,6 +23,11 @@ import {
   deleteProductOnServer,
 } from '../../store/productsSlice'
 import { authActions } from '../../store/authSlice'
+import { uiActions } from '../../store/uiSlice'
+import {
+  fetchSharedData,
+  setSharedOrderStatus,
+} from '../../services/api'
 import {
   loadCateringRequests,
   setCateringRequestStatus,
@@ -29,17 +37,6 @@ import { translations } from '../../data/translations'
 import DishImage from '../home/DishImage'
 import AdminDashboard from './AdminDashboard'
 import './AdminPanel.css'
-
-// Список локальных фотографий, которые можно выбрать для нового блюда
-const imageOptions = [
-  { value: '/images/burger.jpg', label: 'Бургер' },
-  { value: '/images/chicken.jpg', label: 'Курица' },
-  { value: '/images/steak.jpg', label: 'Стейк' },
-  { value: '/images/snacks.jpg', label: 'Закуски' },
-  { value: '/images/sauce.jpg', label: 'Соус' },
-  { value: '/images/drink.jpg', label: 'Напиток' },
-  { value: '/images/combo.jpg', label: 'Комбо' },
-]
 
 // Разделы бокового меню админки
 const TABS = [
@@ -57,11 +54,31 @@ const ORDER_STATUSES = ['new', 'cooking', 'delivery', 'done', 'cancelled']
 // Статусы заявок с формы «Кейтеринг и опт»
 const CATERING_STATUSES = ['new', 'processing', 'done', 'cancelled']
 
-// Постоянные ежемесячные расходы для финансового отчёта (в сомах)
-const MONTHLY_SALARY = 45000
-const MONTHLY_RENT_MARKETING = 30000
-// Доля себестоимости продуктов от выручки
+// Доля себестоимости продуктов от реальной выручки (единственная реальная статья расходов)
 const INGREDIENTS_SHARE = 0.55
+
+// Языки интерфейса для кнопок переключения в шапке админки
+const ADMIN_LANGUAGES = ['KG', 'RU', 'EN']
+
+// Ключ localStorage для сохранения активной вкладки админ-панели
+const ADMIN_TAB_KEY = 'prime_burger_admin_tab'
+
+// Функция читает сохранённую вкладку из localStorage:
+// при первом запуске возвращает дашборд
+function loadAdminTab() {
+  const saved = localStorage.getItem(ADMIN_TAB_KEY)
+
+  // Проверяем, что сохранённая вкладка есть в списке TABS
+  const validTabs = TABS.map(function (tab) {
+    return tab.key
+  })
+
+  if (saved !== null && validTabs.includes(saved)) {
+    return saved
+  }
+
+  return 'dashboard'
+}
 
 // Админ-панель: дашборд, меню и блюда, заказы, пользователи, финансы
 function AdminPanel() {
@@ -87,21 +104,59 @@ function AdminPanel() {
   // Берём текущий язык из хранилища Redux
   const language = useSelector((state) => state.ui.language)
 
+  // Берём текущую тему админ-панели из хранилища Redux (день / ночь).
+  // Она независима от темы сайта
+  const adminTheme = useSelector((state) => state.ui.adminTheme)
+
   // Находим переводы для выбранного языка
   const currentTexts = translations[language]
 
   // Тексты админ-панели
   const adminTexts = currentTexts.admin
 
-  // Активный раздел админ-панели
-  const [activeTab, setActiveTab] = useState('dashboard')
+  // Активный раздел админ-панели: загружаем сохранённую вкладку из localStorage
+  const [activeTab, setActiveTab] = useState(loadAdminTab)
+
+  // Открыто ли модальное окно «Добавить блюдо»
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
   // Заявки с формы «Кейтеринг и опт» (хранятся в localStorage)
   const [cateringRequests, setCateringRequests] = useState(loadCateringRequests)
 
+  // Поиск по имени и email во вкладке «Пользователи»
+  const [userSearchQuery, setUserSearchQuery] = useState('')
+
+  // При открытии админ-панели загружаем актуальные общие данные из облака:
+  // заказы и пользователей заменяем данными с других устройств
+  useEffect(function () {
+    fetchSharedData().then(function (sharedData) {
+      if (sharedData === null) {
+        return
+      }
+
+      // Кладём актуальные заказы и пользователей в Redux
+      dispatch(authActions.setSharedData(sharedData))
+
+      // Заявки кейтеринга берём из общего хранилища и сохраняем в кэш
+      if (sharedData.cateringRequests.length > 0) {
+        localStorage.setItem(
+          'prime_burger_catering_requests',
+          JSON.stringify(sharedData.cateringRequests),
+        )
+        setCateringRequests(sharedData.cateringRequests)
+      }
+    })
+  }, [dispatch])
+
   // Функция перечитывает список заявок из localStorage
   function refreshCateringRequests() {
     setCateringRequests(loadCateringRequests())
+  }
+
+  // Функция меняет статус заказа: сразу в Redux и в общем облаке
+  function handleOrderStatusChange(orderId, status) {
+    dispatch(authActions.setOrderStatus({ id: orderId, status: status }))
+    setSharedOrderStatus(orderId, status)
   }
 
   // Функция меняет статус заявки с формы кейтеринга
@@ -187,7 +242,7 @@ function AdminPanel() {
     setDescription(event.target.value)
   }
 
-  // Функция сохраняет выбранную картинку
+  // Функция сохраняет введённую ссылку на фото блюда
   function handleImageChange(event) {
     setImage(event.target.value)
   }
@@ -240,10 +295,13 @@ function AdminPanel() {
       // POST-запрос на сервер: ждём ответ, а если сервер упал - ловим ошибку
       await dispatch(addProductOnServer(newProduct)).unwrap()
 
-      // очищаем форму после добавления
+      // очищаем форму и закрываем модальное окно после добавления
       setName('')
       setPrice('')
       setDescription('')
+      setCategory('signature')
+      setImage('/images/burger.jpg')
+      setIsAddModalOpen(false)
       setMessage(currentTexts.accountPage.added)
       setIsError(false)
     } catch {
@@ -382,6 +440,22 @@ function AdminPanel() {
     }
   }
 
+  // Список пользователей после живого поиска по имени и email
+  const filteredUsers = usersForTable.filter(function (user) {
+    const query = userSearchQuery.trim().toLowerCase()
+
+    if (query === '') {
+      return true
+    }
+
+    const name = user.name === undefined || user.name === null ? '' : user.name
+    const email = user.email === undefined || user.email === null ? '' : user.email
+
+    return (
+      name.toLowerCase().includes(query) || email.toLowerCase().includes(query)
+    )
+  })
+
   // Считает количество заказов пользователя по его email
   function countUserOrders(userEmail) {
     let count = 0
@@ -415,25 +489,44 @@ function AdminPanel() {
     return months
   }
 
-  // Финансовый отчёт по месяцам и статьям, посчитанный из реальных заказов
+  // Форматирует дату операции для списка реальных операций
+  function formatDate(value) {
+    const date = new Date(value)
+
+    if (isNaN(date.getTime())) {
+      return String(value)
+    }
+
+    return date.toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    })
+  }
+
+  // Финансовый отчёт по месяцам, посчитанный из реальных заказов.
+  // Единственная статья расходов — себестоимость продуктов, которая
+  // считается как процент от реальной выручки каждого месяца.
   const financeMonths = buildFinanceMonths()
 
   const financeRows = financeMonths.map(function (month) {
-    // Суммы заказов этого месяца по способу получения
+    // Реальные заказы этого месяца
+    const monthOrders = orders.filter(function (order) {
+      const orderDate = new Date(Number(order.id) || Date.now())
+      return (
+        orderDate.getFullYear() === month.year &&
+        orderDate.getMonth() === month.month
+      )
+    })
+
+    // Реальная выручка: доставка и самовывоз отдельно
     let deliveryRevenue = 0
     let pickupRevenue = 0
 
-    for (let i = 0; i < orders.length; i++) {
-      const order = orders[i]
-      const orderDate = new Date(Number(order.id) || Date.now())
+    for (let i = 0; i < monthOrders.length; i++) {
+      const total = Number(monthOrders[i].total) || 0
 
-      if (orderDate.getFullYear() !== month.year || orderDate.getMonth() !== month.month) {
-        continue
-      }
-
-      const total = Number(order.total) || 0
-
-      if (order.method === 'booking') {
+      if (monthOrders[i].method === 'booking') {
         pickupRevenue = pickupRevenue + total
       } else {
         deliveryRevenue = deliveryRevenue + total
@@ -442,28 +535,59 @@ function AdminPanel() {
 
     const revenue = deliveryRevenue + pickupRevenue
     const ingredients = Math.round(revenue * INGREDIENTS_SHARE)
-    const expenses = ingredients + MONTHLY_SALARY + MONTHLY_RENT_MARKETING
-    const net = revenue - expenses
+    const net = revenue - ingredients
 
     return {
       label: month.label,
+      ordersCount: monthOrders.length,
       deliveryRevenue: deliveryRevenue,
       pickupRevenue: pickupRevenue,
       ingredients: ingredients,
-      salary: MONTHLY_SALARY,
-      rentMarketing: MONTHLY_RENT_MARKETING,
       net: net,
     }
   })
 
-  // Сводные показатели за всё время
+  // Сводные показатели за всё время: только реальные данные
   const financeTotalRevenue = orders.reduce(function (sum, order) {
     return sum + (Number(order.total) || 0)
   }, 0)
 
   const financeTotalIngredients = Math.round(financeTotalRevenue * INGREDIENTS_SHARE)
-  const financeTotalExpenses = financeTotalIngredients + MONTHLY_SALARY * financeMonths.length + MONTHLY_RENT_MARKETING * financeMonths.length
-  const financeTotalProfit = financeTotalRevenue - financeTotalExpenses
+  const financeTotalProfit = financeTotalRevenue - financeTotalIngredients
+
+  // Список реальных операций: каждый заказ и принятая заявка кейтеринга.
+  // У заявок кейтеринга нет суммы, поэтому в отчёте они идут как операции без суммы.
+  const financeOperations = orders.map(function (order) {
+    return {
+      key: 'order-' + order.id,
+      type: adminTexts.finance.opOrder,
+      title: order.customerName,
+      date: order.createdAt || '',
+      amount: Number(order.total) || 0,
+      income: true,
+    }
+  })
+
+  for (let i = 0; i < cateringRequests.length; i++) {
+    financeOperations.push({
+      key: 'catering-' + cateringRequests[i].id,
+      type: adminTexts.finance.opCatering,
+      title: cateringRequests[i].name,
+      date: cateringRequests[i].createdAt || '',
+      amount: 0,
+      income: false,
+    })
+  }
+
+  // Операция с себестоимостью продуктов: процент от реальной выручки
+  financeOperations.push({
+    key: 'ingredients',
+    type: adminTexts.finance.opIngredients,
+    title: adminTexts.finance.opIngredientsNote,
+    date: '',
+    amount: financeTotalIngredients,
+    income: false,
+  })
 
   // Форматирование суммы с валютой
   function formatMoney(value) {
@@ -501,15 +625,20 @@ function AdminPanel() {
     return adminTexts.users.roleUser
   }
 
-  // Инициалы для аватара пользователя
+  // Инициалы для аватара пользователя: защита от пустого имени
   function getUserInitials(user) {
-    const parts = user.name.trim().split(' ')
+    const userName =
+      user.name === undefined || user.name === null || user.name === ''
+        ? user.email.slice(0, 2).toUpperCase()
+        : user.name.trim()
+
+    const parts = userName.split(' ')
 
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase()
     }
 
-    return user.name.slice(0, 2).toUpperCase()
+    return userName.slice(0, 2).toUpperCase()
   }
 
   return (
@@ -538,6 +667,8 @@ function AdminPanel() {
                 }
                 onClick={function () {
                   setActiveTab(tab.key)
+                  // Сохраняем выбранную вкладку в localStorage
+                  localStorage.setItem(ADMIN_TAB_KEY, tab.key)
                 }}
               >
                 <Icon size={18} />
@@ -555,10 +686,49 @@ function AdminPanel() {
 
       {/* Основная область админки */}
       <div className="admin__main">
-        <header className="admin__topbar">
-          <div className="admin__topbar-titles">
-            <h2 className="admin__title">{adminTexts.tabs[activeTab].title}</h2>
-            <p className="admin__subtitle">{adminTexts.tabs[activeTab].subtitle}</p>
+      {/* Верхняя шапка админ-панели: заголовок, переключатели темы и языка, выход */}
+      <header className="admin__topbar">
+        <div className="admin__topbar-titles">
+          <h2 className="admin__title">{adminTexts.tabs[activeTab].title}</h2>
+          <p className="admin__subtitle">{adminTexts.tabs[activeTab].subtitle}</p>
+        </div>
+
+        <div className="admin__topbar-controls">
+          {/* Переключатель темы админ-панели: день / ночь, независим от темы сайта */}
+          <button
+            type="button"
+            className="admin__control"
+            onClick={function () {
+              dispatch(uiActions.toggleAdminTheme())
+            }}
+            title={
+              adminTheme === 'dark' ? currentTexts.night : currentTexts.day
+            }
+          >
+            {adminTheme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
+            <span>{adminTheme === 'dark' ? currentTexts.night : currentTexts.day}</span>
+          </button>
+
+          {/* Переключатель языка: KG / RU / EN, подключён к Redux */}
+          <div className="admin__lang">
+            {ADMIN_LANGUAGES.map(function (code) {
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  className={
+                    language === code
+                      ? 'admin__lang-button admin__lang-button_active'
+                      : 'admin__lang-button'
+                  }
+                  onClick={function () {
+                    dispatch(uiActions.setLanguage(code))
+                  }}
+                >
+                  {code}
+                </button>
+              )
+            })}
           </div>
 
           <button
@@ -569,15 +739,17 @@ function AdminPanel() {
             <LogOut size={18} />
             <span>{adminTexts.logout}</span>
           </button>
-        </header>
+        </div>
+      </header>
 
-        {/* Раздел 1: Дашборд (Аналитика) */}
+          {/* Раздел 1: Дашборд (Аналитика) */}
         {activeTab === 'dashboard' ? (
           <AdminDashboard
             t={adminTexts}
             currency={currentTexts.currency}
             products={products}
             orders={orders}
+            cateringRequests={cateringRequests}
             users={usersForTable}
             language={language}
           />
@@ -586,95 +758,24 @@ function AdminPanel() {
         {/* Раздел 2: Меню и блюда (CRUD + поиск и редактирование) */}
         {activeTab === 'menu' ? (
           <div className="admin__panel">
-            <form className="admin__form" onSubmit={handleSubmit}>
-              <h3 className="admin__section-title">
-                {currentTexts.accountPage.addTitle}
-              </h3>
+            {/* Кнопка открытия модального окна добавления нового блюда */}
+            <button
+              type="button"
+              className="admin__add-button"
+              onClick={function () {
+                setIsAddModalOpen(true)
+              }}
+            >
+              <Plus size={18} />
+              <span>{currentTexts.accountPage.addTitle}</span>
+            </button>
 
-              <div className="admin__row">
-                <label className="admin__label">
-                  {currentTexts.accountPage.productName}
-                  <input
-                    type="text"
-                    className="admin__input"
-                    placeholder={currentTexts.accountPage.productNamePlaceholder}
-                    value={name}
-                    onChange={handleNameChange}
-                  />
-                </label>
-
-                <label className="admin__label">
-                  {currentTexts.accountPage.price}
-                  <input
-                    type="number"
-                    className="admin__input"
-                    min="1"
-                    value={price}
-                    onChange={handlePriceChange}
-                  />
-                </label>
-              </div>
-
-              <div className="admin__row">
-                <label className="admin__label">
-                  {currentTexts.accountPage.category}
-                  <select
-                    className="admin__input"
-                    value={category}
-                    onChange={handleCategoryChange}
-                  >
-                    {categories.map(function (item) {
-                      return (
-                        <option key={item.key} value={item.key}>
-                          {item.title}
-                        </option>
-                      )
-                    })}
-                  </select>
-                </label>
-
-                <label className="admin__label">
-                  {currentTexts.accountPage.image}
-                  <select
-                    className="admin__input"
-                    value={image}
-                    onChange={handleImageChange}
-                  >
-                    {imageOptions.map(function (item) {
-                      return (
-                        <option key={item.value} value={item.value}>
-                          {item.label}
-                        </option>
-                      )
-                    })}
-                  </select>
-                </label>
-              </div>
-
-              <label className="admin__label">
-                {currentTexts.accountPage.description}
-                <textarea
-                  className="admin__textarea"
-                  rows="3"
-                  placeholder={currentTexts.accountPage.descriptionPlaceholder}
-                  value={description}
-                  onChange={handleDescriptionChange}
-                ></textarea>
-              </label>
-
-              {/* Показываем сообщение об успехе или ошибке */}
-              {message !== '' ? (
-                <p className={isError === true ? 'admin__message admin__message_error' : 'admin__message'}>
-                  {message}
-                </p>
-              ) : null}
-
-              <button type="submit" className="admin__submit" disabled={isSaving}>
-                {isSaving
-                  ? currentTexts.accountPage.saving
-                  : currentTexts.accountPage.addButton}
-              </button>
-            </form>
+            {/* Показываем сообщение об успехе или ошибке */}
+            {message !== '' ? (
+              <p className={isError === true ? 'admin__message admin__message_error' : 'admin__message'}>
+                {message}
+              </p>
+            ) : null}
 
             <h3 className="admin__section-title">
               {currentTexts.accountPage.productsTitle}
@@ -837,12 +938,7 @@ function AdminPanel() {
                           }
                           value={order.status || 'new'}
                           onChange={function (event) {
-                            dispatch(
-                              authActions.setOrderStatus({
-                                id: order.id,
-                                status: event.target.value,
-                              }),
-                            )
+                            handleOrderStatusChange(order.id, event.target.value)
                           }}
                         >
                           {ORDER_STATUSES.map(function (statusKey) {
@@ -944,11 +1040,32 @@ function AdminPanel() {
         {/* Раздел 5: Пользователи */}
         {activeTab === 'users' ? (
           <div className="admin__panel">
+            {/* Живой поиск по имени и email пользователя */}
+            <div className="admin__toolbar">
+              <div className="admin__search">
+                <Search size={17} />
+                <input
+                  type="text"
+                  className="admin__search-input"
+                  placeholder={adminTexts.users.searchPlaceholder}
+                  value={userSearchQuery}
+                  onChange={function (event) {
+                    setUserSearchQuery(event.target.value)
+                  }}
+                />
+              </div>
+            </div>
+
             {usersForTable.length === 0 ? (
               <div className="admin__empty">
                 <Users size={40} />
                 <h3>{adminTexts.users.empty}</h3>
                 <p>{adminTexts.users.emptyText}</p>
+              </div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="admin__empty">
+                <Search size={40} />
+                <h3>{adminTexts.menu.noResults}</h3>
               </div>
             ) : (
               <div className="admin__table admin__table_users">
@@ -961,7 +1078,7 @@ function AdminPanel() {
                   <span>{adminTexts.users.ordersCount}</span>
                 </div>
 
-                {usersForTable.map(function (user) {
+                {filteredUsers.map(function (user) {
                   return (
                     <div key={user.email} className="admin__table-row">
                       <span data-label={adminTexts.users.name} className="admin__user-cell">
@@ -1000,7 +1117,7 @@ function AdminPanel() {
         {/* Раздел 6: Финансы (Отчёт: Прибыль и убытки) */}
         {activeTab === 'finance' ? (
           <div className="admin__panel">
-            {/* Три сводные карточки */}
+            {/* Три сводные карточки: только реальные данные */}
             <div className="admin__finance">
               <article className="admin__finance-card">
                 <p>{adminTexts.finance.income}</p>
@@ -1009,7 +1126,7 @@ function AdminPanel() {
 
               <article className="admin__finance-card admin__finance-card_expenses">
                 <p>{adminTexts.finance.expenses}</p>
-                <strong>{formatMoney(financeTotalExpenses)}</strong>
+                <strong>{formatMoney(financeTotalIngredients)}</strong>
               </article>
 
               <article
@@ -1030,11 +1147,10 @@ function AdminPanel() {
             <div className="admin__table admin__table_finance">
               <div className="admin__table-head">
                 <span>{adminTexts.finance.month}</span>
+                <span>{adminTexts.finance.orders}</span>
                 <span>{adminTexts.finance.deliveryRevenue}</span>
                 <span>{adminTexts.finance.pickupRevenue}</span>
                 <span>{adminTexts.finance.ingredients}</span>
-                <span>{adminTexts.finance.salary}</span>
-                <span>{adminTexts.finance.rentMarketing}</span>
                 <span>{adminTexts.finance.net}</span>
               </div>
 
@@ -1044,6 +1160,9 @@ function AdminPanel() {
                     <span data-label={adminTexts.finance.month}>
                       <strong>{row.label}</strong>
                     </span>
+                    <span data-label={adminTexts.finance.orders}>
+                      {row.ordersCount}
+                    </span>
                     <span data-label={adminTexts.finance.deliveryRevenue}>
                       {formatMoney(row.deliveryRevenue)}
                     </span>
@@ -1052,12 +1171,6 @@ function AdminPanel() {
                     </span>
                     <span data-label={adminTexts.finance.ingredients}>
                       −{formatMoney(row.ingredients)}
-                    </span>
-                    <span data-label={adminTexts.finance.salary}>
-                      −{formatMoney(row.salary)}
-                    </span>
-                    <span data-label={adminTexts.finance.rentMarketing}>
-                      −{formatMoney(row.rentMarketing)}
                     </span>
                     <span
                       data-label={adminTexts.finance.net}
@@ -1073,6 +1186,51 @@ function AdminPanel() {
                 )
               })}
             </div>
+
+            {/* Список реальных операций: каждый заказ и принятая заявка кейтеринга */}
+            <h3 className="admin__section-title">{adminTexts.finance.operationsTitle}</h3>
+
+            {financeOperations.length === 0 ? (
+              <p className="admin__empty">{adminTexts.finance.emptyOperations}</p>
+            ) : (
+              <div className="admin__table admin__table_operations">
+                <div className="admin__table-head">
+                  <span>{adminTexts.finance.opType}</span>
+                  <span>{adminTexts.finance.opTitle}</span>
+                  <span>{adminTexts.finance.opDate}</span>
+                  <span>{adminTexts.finance.opAmount}</span>
+                </div>
+
+                {financeOperations.map(function (operation) {
+                  return (
+                    <div key={operation.key} className="admin__table-row">
+                      <span data-label={adminTexts.finance.opType}>
+                        <strong>{operation.type}</strong>
+                      </span>
+                      <span data-label={adminTexts.finance.opTitle}>
+                        {operation.title}
+                      </span>
+                      <span data-label={adminTexts.finance.opDate}>
+                        {operation.date !== '' ? formatDate(operation.date) : '—'}
+                      </span>
+                      <span
+                        data-label={adminTexts.finance.opAmount}
+                        className={
+                          operation.income === true
+                            ? 'admin__net admin__net_positive'
+                            : 'admin__net admin__net_negative'
+                        }
+                      >
+                        {operation.amount === 0
+                          ? '—'
+                          : (operation.income === true ? '+' : '−') +
+                            formatMoney(operation.amount)}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -1147,21 +1305,15 @@ function AdminPanel() {
 
               <label className="admin__label">
                 {adminTexts.menu.editImage}
-                <select
+                <input
+                  type="text"
                   className="admin__input"
+                  placeholder="/images/burger.jpg"
                   value={editImage}
                   onChange={function (event) {
                     setEditImage(event.target.value)
                   }}
-                >
-                  {imageOptions.map(function (item) {
-                    return (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>
-                    )
-                  })}
-                </select>
+                />
               </label>
             </div>
 
@@ -1193,6 +1345,129 @@ function AdminPanel() {
                 {isSaving
                   ? currentTexts.accountPage.saving
                   : adminTexts.menu.saveChanges}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+
+      {/* Модальное окно добавления нового блюда */}
+      {isAddModalOpen === true ? (
+        <div
+          className="admin__modal-overlay"
+          onClick={function () {
+            setIsAddModalOpen(false)
+          }}
+        >
+          <form
+            className="admin__modal"
+            onSubmit={handleSubmit}
+            onClick={function (event) {
+              event.stopPropagation()
+            }}
+          >
+            <div className="admin__modal-head">
+              <h3>{currentTexts.accountPage.addTitle}</h3>
+              <button
+                type="button"
+                className="admin__modal-close"
+                onClick={function () {
+                  setIsAddModalOpen(false)
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="admin__row">
+              <label className="admin__label">
+                {currentTexts.accountPage.productName}
+                <input
+                  type="text"
+                  className="admin__input"
+                  placeholder={currentTexts.accountPage.productNamePlaceholder}
+                  value={name}
+                  onChange={handleNameChange}
+                />
+              </label>
+
+              <label className="admin__label">
+                {currentTexts.accountPage.price}
+                <input
+                  type="number"
+                  className="admin__input"
+                  min="1"
+                  value={price}
+                  onChange={handlePriceChange}
+                />
+              </label>
+            </div>
+
+            <div className="admin__row">
+              <label className="admin__label">
+                {currentTexts.accountPage.category}
+                <select
+                  className="admin__input"
+                  value={category}
+                  onChange={handleCategoryChange}
+                >
+                  {categories.map(function (item) {
+                    return (
+                      <option key={item.key} value={item.key}>
+                        {item.title}
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+
+              <label className="admin__label">
+                {currentTexts.accountPage.imageLink}
+                <input
+                  type="text"
+                  className="admin__input"
+                  placeholder="/images/burger.jpg"
+                  value={image}
+                  onChange={handleImageChange}
+                />
+              </label>
+            </div>
+
+            <label className="admin__label">
+              {currentTexts.accountPage.description}
+              <textarea
+                className="admin__textarea"
+                rows="3"
+                placeholder={currentTexts.accountPage.descriptionPlaceholder}
+                value={description}
+                onChange={handleDescriptionChange}
+              ></textarea>
+            </label>
+
+            {/* Сообщение об ошибке внутри модального окна */}
+            {isError === true && message !== '' ? (
+              <p className="admin__message admin__message_error">{message}</p>
+            ) : null}
+
+            {/* Чёткий отступ между описанием и кнопкой: margin-top + gap */}
+            <div className="admin__modal-actions admin__modal-actions_add">
+              <button
+                type="button"
+                className="admin__modal-cancel"
+                onClick={function () {
+                  setIsAddModalOpen(false)
+                }}
+              >
+                {adminTexts.menu.cancel}
+              </button>
+              <button
+                type="submit"
+                className="admin__submit"
+                disabled={isSaving}
+              >
+                {isSaving
+                  ? currentTexts.accountPage.saving
+                  : currentTexts.accountPage.addButton}
               </button>
             </div>
           </form>

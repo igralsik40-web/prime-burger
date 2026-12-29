@@ -1,4 +1,4 @@
-/* Дашборд админ-панели: тёмные графитовые карточки и яркие акценты */
+/* Дашборд админ-панели: карточки и акценты (цвета зависят от темы) */
 
 .dash {
   display: flex;
@@ -21,8 +21,8 @@
   gap: 12px;
   padding: 18px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
@@ -36,7 +36,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #8b93a7;
+  color: var(--admin-text-muted);
 }
 
 .dash-kpi__value {
@@ -45,7 +45,7 @@
   font-size: 22px;
   font-weight: 800;
   line-height: 1.15;
-  color: #ffffff;
+  color: var(--admin-text);
   overflow-wrap: anywhere;
 }
 
@@ -53,7 +53,7 @@
   margin: 0 0 6px;
   font-size: 12px;
   line-height: 1.35;
-  color: #6f7789;
+  color: var(--admin-text-muted);
 }
 
 .dash-kpi__growth {
@@ -70,7 +70,7 @@
 .dash-kpi__ring-text {
   font-size: 13px;
   font-weight: 800;
-  fill: #ffffff;
+  fill: var(--admin-text);
 }
 
 /* ===== Карточки диаграмм ===== */
@@ -87,8 +87,8 @@
   min-width: 0;
   padding: 18px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background-color: #1e2433;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-sidebar-bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
@@ -100,13 +100,13 @@
   margin: 0 0 4px;
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 .dash-card__subtitle {
   margin: 0;
   font-size: 12px;
-  color: #6f7789;
+  color: var(--admin-text-muted);
 }
 
 /* ===== Круговая диаграмма (Donut) ===== */
@@ -126,12 +126,12 @@
 .dash-donut__center-value {
   font-size: 20px;
   font-weight: 800;
-  fill: #ffffff;
+  fill: var(--admin-text);
 }
 
 .dash-donut__center-label {
   font-size: 7px;
-  fill: #8b93a7;
+  fill: var(--admin-text-muted);
 }
 
 .dash-legend {
@@ -156,7 +156,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #c7cddb;
+  color: var(--admin-text);
 }
 
 .dash-legend__dot {
@@ -172,7 +172,7 @@
 
 .dash-legend__value {
   font-weight: 700;
-  color: #ffffff;
+  color: var(--admin-text);
 }
 
 /* ===== Столбчатая диаграмма (Bar) ===== */
@@ -186,23 +186,23 @@
 
 .dash-bars__axis {
   font-size: 9px;
-  fill: #6f7789;
+  fill: var(--admin-text-muted);
 }
 
 .dash-bars__value {
   font-size: 11px;
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--admin-text);
 }
 
 .dash-bars__day {
   font-size: 11px;
-  fill: #8b93a7;
+  fill: var(--admin-text-muted);
 }
 
 .dash-line__month {
   font-size: 11px;
-  fill: #8b93a7;
+  fill: var(--admin-text-muted);
 }
 
 /* ===== Адаптивность ===== */

@@ -4,18 +4,18 @@
   gap: 8px;
 }
 
+/* Кнопки-иконки действий: 38×38, скруглённые углы */
 .actions__button {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 12px;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-main);
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -25,7 +25,9 @@
   color: var(--accent);
 }
 
+/* Акцентная оранжевая кнопка корзины */
 .actions__button_cart {
+  width: 40px;
   background-color: var(--accent);
   color: #ffffff;
 }
@@ -35,39 +37,34 @@
   color: #ffffff;
 }
 
+/* Бейдж-счётчик в правом верхнем углу */
 .actions__count {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   border-radius: 999px;
   background-color: var(--text-title);
   color: var(--bg-page);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
 }
 
-/* Подписи прячем на экранах уже 1380px: в диапазонах 1151–1380px в шапке
-   одновременно есть средняя навигация, язык, тема и все кнопки действий —
-   только с иконками корзина гарантированно помещается в шапке */
-@media (max-width: 1380px) {
-  .actions__label {
-    display: none;
-  }
+/* Оранжевый бейдж избранного: контрастный на светлой иконке */
+.actions__count_favorite {
+  background-color: var(--accent);
+  color: #ffffff;
 }
 
 /* На телефонах уплотняем кнопки действий, чтобы шапка помещалась по ширине */
 @media (max-width: 600px) {
   .actions {
     gap: 4px;
-  }
-
-  .actions__button {
-    padding: 7px 6px;
   }
 }

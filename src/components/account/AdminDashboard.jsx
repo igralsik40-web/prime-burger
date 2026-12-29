@@ -21,7 +21,8 @@ const DONUT_COLORS = {
 }
 
 // Доля расходов (себестоимость) от выручки для финансового графика
-const EXPENSES_SHARE = 0.6
+// (та же доля, что и в финансовом отчёте админ-панели)
+const EXPENSES_SHARE = 0.55
 
 // Функция строит плавную кривую по точкам (кубические безье между серединами)
 function buildSmoothPath(points) {
@@ -83,8 +84,8 @@ function ProgressRing({ percent, color }) {
   )
 }
 
-// Дашборд админ-панели: настоящая аналитика по заказам, пользователям и блюдам
-function AdminDashboard({ t, currency, products, orders, users, language }) {
+// Дашборд админ-панели: аналитика только по реальным данным
+function AdminDashboard({ t, currency, products, orders, cateringRequests, users, language }) {
   // Локаль для форматирования чисел и названий месяцев
   let locale = 'ru-RU'
   if (language === 'en') {
@@ -189,8 +190,15 @@ function AdminDashboard({ t, currency, products, orders, users, language }) {
     }
   }
 
-  // Итоговые значения KPI
-  const totalOrders = orders.length
+  // Принятые заявки кейтеринга: реальные обращения с формы «Кейтеринг и опт».
+  // Суммы у заявок нет, поэтому они увеличивают счётчик заказов, но не выручку
+  const safeCateringRequests = Array.isArray(cateringRequests) ? cateringRequests : []
+  const acceptedCateringCount = safeCateringRequests.filter(function (request) {
+    return request.status === 'done'
+  }).length
+
+  // Итоговые значения KPI: только реальные данные
+  const totalOrders = orders.length + acceptedCateringCount
   const totalUsers = users.length
 
   // Форматирование числа в локальную строку

@@ -1,15 +1,17 @@
-/* Меню делаем компактным, чтобы ссылки не выталкивали корзину за край */
+/* Меню делаем компактным, чтобы все 6 ссылок и правые кнопки
+   свободно помещались на одном уровне без обрезания текста */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: nowrap;
 }
 
 .nav-links__item {
   font-size: 13px;
+  padding: 6px 8px;
   color: var(--text-main);
   text-decoration: none;
-  padding: 0 16px;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
   transition: color 0.2s;
@@ -25,9 +27,9 @@
   border-bottom: 2px solid var(--accent);
 }
 
-/* Ниже 1150px ссылки прячем, там работает бургер-меню —
-   так корзина гарантированно помещается в шапке */
-@media (max-width: 1150px) {
+/* На экранах уже 1050px прячем горизонтальное меню и показываем
+   бургер-меню — так шапка идеально выглядит на планшетах и телефонах */
+@media (max-width: 1050px) {
   .nav-links {
     display: none;
   }

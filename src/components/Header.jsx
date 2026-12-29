@@ -12,12 +12,17 @@ function Header() {
     <header className="header">
       <div className="header__container">
         <Logo />
-        <div className="header__nav">
+
+        {/* Центральная группа: 6 ссылок меню, переключатель языков и кнопка темы.
+            Выровнена строго по центру шапки */}
+        <div className="header__center">
           <NavLinks />
-        </div>
-        <div className="header__right">
           <LanguageSwitcher />
           <ThemeToggle />
+        </div>
+
+        {/* Правая группа: избранное, личный кабинет, корзина и бургер-меню */}
+        <div className="header__right">
           <HeaderActions />
           <MobileMenu />
         </div>
