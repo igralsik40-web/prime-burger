@@ -758,6 +758,27 @@
   border-color: #ff7a1a;
 }
 
+/* Поле выбора фото с диска: выглядит как обычная строка ввода */
+.admin__file-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--admin-border);
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+/* Превью сжатого фото блюда в модалке добавления и редактирования */
+.admin__image-preview {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+}
+
 .admin__message {
   margin: 0 0 12px;
   padding: 9px 12px;

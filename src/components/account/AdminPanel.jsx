@@ -35,6 +35,7 @@ import {
   removeCateringRequest,
 } from '../../services/cateringRequests'
 import { translations } from '../../data/translations'
+import { compressImageFile } from '../../services/imageCompress'
 import DishImage from '../home/DishImage'
 import AdminDashboard from './AdminDashboard'
 import './AdminPanel.css'
@@ -253,6 +254,52 @@ function AdminPanel() {
   // Функция сохраняет введённую ссылку на фото блюда
   function handleImageChange(event) {
     setImage(event.target.value)
+  }
+
+  // Функция сжимает фото, выбранное с диска через canvas (до ширины 350px
+  // и качества JPEG 0.55), и подставляет его в форму добавления: такая
+  // строка Base64 весит не больше ~20 КБ и точно проходит в JSONBin.io
+  async function handleAddFileChange(event) {
+    const file = event.target.files[0]
+
+    // Пользователь закрыл выбор файла без выбора
+    if (file === undefined) {
+      return
+    }
+
+    try {
+      const compressedImage = await compressImageFile(file)
+      setImage(compressedImage)
+      setMessage('')
+      setIsError(false)
+    } catch {
+      setMessage(currentTexts.accountPage.serverError)
+      setIsError(true)
+    }
+
+    // Очищаем выбор: повторный выбор того же файла снова сработает
+    event.target.value = ''
+  }
+
+  // То же сжатие фото для модального окна редактирования блюда
+  async function handleEditFileChange(event) {
+    const file = event.target.files[0]
+
+    if (file === undefined) {
+      return
+    }
+
+    try {
+      const compressedImage = await compressImageFile(file)
+      setEditImage(compressedImage)
+      setMessage('')
+      setIsError(false)
+    } catch {
+      setMessage(currentTexts.accountPage.serverError)
+      setIsError(true)
+    }
+
+    event.target.value = ''
   }
 
   // Функция отправляет форму: делает POST-запрос на сервер и добавляет блюдо в каталог
@@ -1302,18 +1349,41 @@ function AdminPanel() {
                 </select>
               </label>
 
+              {/* Фото с диска в редактировании: сжимается через canvas */}
               <label className="admin__label">
-                {adminTexts.menu.editImage}
+                {currentTexts.accountPage.imageFile}
                 <input
-                  type="text"
-                  className="admin__input"
-                  placeholder="/images/burger.jpg"
-                  value={editImage}
-                  onChange={function (event) {
-                    setEditImage(event.target.value)
-                  }}
+                  type="file"
+                  accept="image/*"
+                  className="admin__file-input"
+                  onChange={handleEditFileChange}
                 />
               </label>
+
+              {/* Превью сжатого фото или ручная ссылка на картинку */}
+              {editImage.startsWith('data:') === true ? (
+                <div className="admin__label">
+                  {adminTexts.menu.editImage}
+                  <img
+                    src={editImage}
+                    alt={editName}
+                    className="admin__image-preview"
+                  />
+                </div>
+              ) : (
+                <label className="admin__label">
+                  {adminTexts.menu.editImage}
+                  <input
+                    type="text"
+                    className="admin__input"
+                    placeholder="/images/burger.jpg"
+                    value={editImage}
+                    onChange={function (event) {
+                      setEditImage(event.target.value)
+                    }}
+                  />
+                </label>
+              )}
             </div>
 
             <label className="admin__label">
@@ -1420,16 +1490,40 @@ function AdminPanel() {
                 </select>
               </label>
 
+              {/* Фото с диска: автоматически сжимается через canvas */}
               <label className="admin__label">
-                {currentTexts.accountPage.imageLink}
+                {currentTexts.accountPage.imageFile}
                 <input
-                  type="text"
-                  className="admin__input"
-                  placeholder="/images/burger.jpg"
-                  value={image}
-                  onChange={handleImageChange}
+                  type="file"
+                  accept="image/*"
+                  className="admin__file-input"
+                  onChange={handleAddFileChange}
                 />
               </label>
+
+              {/* Если фото прикреплено с диска, показываем превью сжатого
+                  изображения; иначе даём вставить ссылку на фото вручную */}
+              {image.startsWith('data:') === true ? (
+                <div className="admin__label">
+                  {currentTexts.accountPage.imageLink}
+                  <img
+                    src={image}
+                    alt={name}
+                    className="admin__image-preview"
+                  />
+                </div>
+              ) : (
+                <label className="admin__label">
+                  {currentTexts.accountPage.imageLink}
+                  <input
+                    type="text"
+                    className="admin__input"
+                    placeholder="/images/burger.jpg"
+                    value={image}
+                    onChange={handleImageChange}
+                  />
+                </label>
+              )}
             </div>
 
             <label className="admin__label">

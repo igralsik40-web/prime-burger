@@ -76,6 +76,13 @@ function saveProducts(items) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
 }
 
+// Функция делает обычную копию списка блюд для отправки в облако:
+// копия не зависит от черновика Immer, который остаётся после редьюсера,
+// поэтому syncDishesCloud всегда получает стабильные данные
+function dishesSnapshot(items) {
+  return JSON.parse(JSON.stringify(items))
+}
+
 // Функция ищет блюдо в списке по его id
 function findProduct(products, productId) {
   return products.find(function (item) {
@@ -182,7 +189,9 @@ export const fetchProducts = createAsyncThunk(
   },
 )
 
-// POST-запрос: отправляем новое блюдо на сервер и добавляем его в каталог
+// POST-запрос: отправляем новое блюдо на сервер и добавляем его в каталог.
+// Тестовый сервер jsonplaceholder может быть недоступен — это не мешает
+// сохранить блюдо: оно всё равно попадает в облако JSONBin и кэш браузера
 export const addProductOnServer = createAsyncThunk(
   'products/add',
   async function (product) {
@@ -196,15 +205,28 @@ export const addProductOnServer = createAsyncThunk(
       image: product.image,
     }
 
-    // Настоящий POST-запрос: сервер вернёт созданный пост с новым id
-    const createdPost = await createPost(serverData)
+    // POST-запрос на тестовый сервер: при сбое остаётся наш локальный id,
+    // а блюдо в любом случае уйдёт в общее облако JSONBin
+    let serverId = product.id
+
+    try {
+      const createdPost = await createPost(serverData)
+
+      if (createdPost !== null && createdPost.id !== undefined) {
+        serverId = createdPost.id
+      }
+    } catch {
+      // Тестовый сервер упал: продолжаем без его id
+    }
 
     // Возвращаем блюдо уже с id с сервера, его потом используют PATCH и DELETE
-    return { ...product, serverId: createdPost.id }
+    return { ...product, serverId: serverId }
   },
 )
 
-// PATCH-запрос: меняем цену блюда и отправляем изменение на сервер
+// PATCH-запрос: меняем цену блюда и отправляем изменение на сервер.
+// Сбой тестового сервера не блокирует обновление: цена всё равно
+// сохраняется локально и уходит в облако JSONBin
 export const updateProductOnServer = createAsyncThunk(
   'products/update',
   async function (payload, thunkAPI) {
@@ -215,14 +237,19 @@ export const updateProductOnServer = createAsyncThunk(
       throw new Error('Блюдо не найдено')
     }
 
-    // Настоящий PATCH-запрос: отправляем только изменённую цену
-    await updatePost(product.serverId, { price: payload.price })
+    // PATCH-запрос на тестовый сервер: при сбое просто пропускаем его
+    try {
+      await updatePost(product.serverId, { price: payload.price })
+    } catch {
+      // Тестовый сервер упал: изменение уйдёт в облако JSONBin
+    }
 
     return { id: payload.id, price: payload.price }
   },
 )
 
-// PATCH-запрос: меняем все поля блюда (название, цену, категорию, картинку, описание)
+// PATCH-запрос: меняем все поля блюда (название, цену, категорию, картинку, описание).
+// Сбой тестового сервера не блокирует обновление блюда в облаке JSONBin
 export const updateProductFieldsOnServer = createAsyncThunk(
   'products/updateFields',
   async function (payload, thunkAPI) {
@@ -233,20 +260,26 @@ export const updateProductFieldsOnServer = createAsyncThunk(
       throw new Error('Блюдо не найдено')
     }
 
-    // Настоящий PATCH-запрос: отправляем изменённые поля на сервер
-    await updatePost(product.serverId, {
-      title: payload.changes.name.RU,
-      body: payload.changes.description.RU,
-      price: payload.changes.price,
-      category: payload.changes.category,
-      image: payload.changes.image,
-    })
+    // PATCH-запрос на тестовый сервер: при сбое просто пропускаем его
+    try {
+      await updatePost(product.serverId, {
+        title: payload.changes.name.RU,
+        body: payload.changes.description.RU,
+        price: payload.changes.price,
+        category: payload.changes.category,
+        image: payload.changes.image,
+      })
+    } catch {
+      // Тестовый сервер упал: изменение уйдёт в облако JSONBin
+    }
 
     return { id: payload.id, changes: payload.changes }
   },
 )
 
-// DELETE-запрос: удаляем блюдо и с сервера, и из каталога
+// DELETE-запрос: удаляем блюдо и с сервера, и из каталога.
+// Сбой тестового сервера не блокирует удаление: блюдо всё равно
+// исчезает из каталога, а его id уходит в облако как deletedDishId
 export const deleteProductOnServer = createAsyncThunk(
   'products/remove',
   async function (productId, thunkAPI) {
@@ -257,8 +290,12 @@ export const deleteProductOnServer = createAsyncThunk(
       throw new Error('Блюдо не найдено')
     }
 
-    // Настоящий DELETE-запрос по адресу конкретного поста на сервере
-    await deletePost(product.serverId)
+    // DELETE-запрос по адресу конкретного поста: при сбое пропускаем его
+    try {
+      await deletePost(product.serverId)
+    } catch {
+      // Тестовый сервер упал: удаление уйдёт в облако JSONBin
+    }
 
     // Возвращаем id удалённого блюда, чтобы редьюсер убрал его из списка
     return productId
@@ -326,8 +363,9 @@ const productsSlice = createSlice({
         state.isSaving = false
 
         // Отправляем обновлённый список блюд в общее облако JSONBin,
-        // чтобы добавленное блюдо видели все пользователи
-        syncDishesCloud(state.items, state.deletedDishIds)
+        // чтобы добавленное блюдо видели все пользователи.
+        // Передаём обычную копию, а не черновик Immer
+        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
       // PATCH-запрос закончился: меняем цену блюда в каталоге
@@ -341,8 +379,9 @@ const productsSlice = createSlice({
         saveProducts(state.items)
         state.isSaving = false
 
-        // Отправляем обновлённый список блюд в общее облако JSONBin
-        syncDishesCloud(state.items, state.deletedDishIds)
+        // Отправляем обновлённый список блюд в общее облако JSONBin:
+        // передаём обычную копию, а не черновик Immer
+        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
       // PATCH-запрос полей закончился: обновляем блюдо в каталоге
@@ -362,8 +401,9 @@ const productsSlice = createSlice({
         saveProducts(state.items)
         state.isSaving = false
 
-        // Отправляем обновлённый список блюд в общее облако JSONBin
-        syncDishesCloud(state.items, state.deletedDishIds)
+        // Отправляем обновлённый список блюд в общее облако JSONBin:
+        // передаём обычную копию, а не черновик Immer
+        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
       // DELETE-запрос закончился: убираем блюдо из каталога
@@ -381,8 +421,9 @@ const productsSlice = createSlice({
         saveProducts(state.items)
         state.isSaving = false
 
-        // Отправляем обновлённый список блюд и удалённые id в облако
-        syncDishesCloud(state.items, state.deletedDishIds)
+        // Отправляем обновлённый список блюд и удалённые id в облако.
+        // Передаём обычные копии, а не черновики Immer
+        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
       // Если любой запрос к серверу упал, просто выключаем состояние загрузки

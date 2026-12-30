@@ -139,6 +139,9 @@ export async function fetchSharedData() {
         'Content-Type': 'application/json',
         'X-Master-Key': CLOUD_MASTER_KEY,
       },
+      // Всегда спрашиваем свежую запись у сервера, без кэша браузера:
+      // так новое устройство сразу видит блюда и отзывы с других устройств
+      cache: 'no-store',
     })
 
     if (response.ok === false) {
@@ -171,6 +174,8 @@ async function fetchCloudRecord() {
         'Content-Type': 'application/json',
         'X-Master-Key': CLOUD_MASTER_KEY,
       },
+      // Свежая запись без кэша браузера
+      cache: 'no-store',
     })
 
     if (response.ok === false) {
@@ -189,22 +194,31 @@ async function fetchCloudRecord() {
 }
 
 // PUT: отправляет готовую запись в облако целиком.
-// Возвращает true, если сервер принял запись, иначе false
+// При сбое сети повторяет попытку ещё раз, чтобы запись блюд и отзывов
+// надёжно попадала в облако. Возвращает true, если сервер принял запись
 async function sendCloudRecord(record) {
-  try {
-    const response = await fetch(CLOUD_BIN_URL, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': CLOUD_MASTER_KEY,
-      },
-      body: JSON.stringify(record),
-    })
+  const body = JSON.stringify(record)
 
-    return response.ok
-  } catch {
-    return false
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(CLOUD_BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': CLOUD_MASTER_KEY,
+        },
+        body: body,
+      })
+
+      if (response.ok === true) {
+        return true
+      }
+    } catch {
+      // Сеть моргнула: ниже попробуем отправить ещё раз
+    }
   }
+
+  return false
 }
 
 // PUT: отправляет общие данные в облако.
