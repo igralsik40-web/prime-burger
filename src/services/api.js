@@ -406,9 +406,70 @@ export async function syncDishesCloud(dishes, deletedDishIds) {
   return sendCloudRecord(mergedRecord)
 }
 
-// Отзывы: добавить новый отзыв в общее хранилище
-export function pushReview(review) {
-  return pushSharedRecord('reviews', review)
+// Отзывы: прочитать актуальный массив отзывов из облака.
+// Возвращает объект { ok, reviews }: ok=true означает, что сервер ответил
+// успешно и reviews — это свежий массив record.reviews || [] (даже пустой),
+// ok=false — облако недоступно или вернуло ошибку, reviews=null
+export async function fetchCloudReviews() {
+  try {
+    const response = await fetch(CLOUD_BIN_URL + '/latest', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': CLOUD_MASTER_KEY,
+      },
+      // Всегда спрашиваем свежую запись у сервера, без кэша браузера:
+      // так телефон и ноутбук всегда видят одинаковый список отзывов
+      cache: 'no-store',
+    })
+
+    if (response.ok === false) {
+      return { ok: false, reviews: null }
+    }
+
+    const data = await response.json()
+    const record =
+      data.record !== null && typeof data.record === 'object' ? data.record : {}
+
+    return { ok: true, reviews: Array.isArray(record.reviews) ? record.reviews : [] }
+  } catch {
+    return { ok: false, reviews: null }
+  }
+}
+
+// Отзывы: добавить новый отзыв в общее хранилище.
+// Сначала читаем актуальный record через GET .../latest, добавляем отзыв
+// в начало reviews и отправляем PUT со всеми 6 полями вместе
+// (orders, cateringRequests, users, reviews, dishes, deletedDishIds),
+// чтобы не затереть остальные данные в облаке
+export async function pushReview(review) {
+  // Читаем актуальную запись из облака, чтобы не затереть её поля
+  const cloudRecord = await fetchCloudRecord()
+  const baseRecord = cloudRecord === null ? {} : cloudRecord
+
+  const currentReviews = Array.isArray(baseRecord.reviews) ? baseRecord.reviews : []
+
+  // Новый отзыв встаёт в начало списка
+  const reviews = [review].concat(currentReviews)
+
+  // Собираем запись со всеми 6 полями: остальные берём из облака как есть
+  const mergedRecord = Object.assign({}, baseRecord, {
+    orders: Array.isArray(baseRecord.orders) ? baseRecord.orders : [],
+    cateringRequests: Array.isArray(baseRecord.cateringRequests)
+      ? baseRecord.cateringRequests
+      : [],
+    users: Array.isArray(baseRecord.users) ? baseRecord.users : [],
+    reviews: reviews,
+    dishes: Array.isArray(baseRecord.dishes) ? baseRecord.dishes : [],
+    deletedDishIds: Array.isArray(baseRecord.deletedDishIds)
+      ? baseRecord.deletedDishIds
+      : [],
+  })
+
+  // Перезаписываем локальный кэш, чтобы отзывы были и без интернета
+  writeSharedCache(normalizeSharedData(mergedRecord))
+
+  return sendCloudRecord(mergedRecord)
 }
 
 // Экспортируем пустые данные для инициализации в других местах

@@ -4,7 +4,7 @@ import ReviewsStats from '../components/reviews/ReviewsStats'
 import ReviewForm from '../components/reviews/ReviewForm'
 import ReviewsList from '../components/reviews/ReviewsList'
 import { translations } from '../data/translations'
-import { fetchSharedData, pushReview } from '../services/api'
+import { fetchCloudReviews, pushReview } from '../services/api'
 import './ReviewsPage.css'
 
 // Ключ, под которым отзывы пользователя хранятся в localStorage
@@ -55,39 +55,19 @@ function ReviewsPage() {
   useEffect(function () {
     window.scrollTo(0, 0)
 
-    fetchSharedData().then(function (sharedData) {
-      if (sharedData === null || sharedData.reviews.length === 0) {
+    fetchCloudReviews().then(function (result) {
+      // Сервер ответил успешно: всегда перезаписываем стейт и localStorage
+      // массивом record.reviews || [], даже если он пустой, чтобы старый
+      // кэш на телефоне не расходился с ноутбуком
+      if (result.ok === true) {
+        setUserReviews(result.reviews)
+        saveUserReviews(result.reviews)
         return
       }
 
-      // Объединяем отзывы из облака с локальными: облачные приоритетнее,
-      // но локальные уникальные отзывы тоже сохраняем
-      const cloudReviews = sharedData.reviews
-      const localReviews = loadUserReviews()
-
-      const mergedReviews = cloudReviews.slice()
-
-      localReviews.forEach(function (localReview) {
-        let isDuplicate = false
-
-        for (let i = 0; i < cloudReviews.length; i++) {
-          if (cloudReviews[i].id === localReview.id) {
-            isDuplicate = true
-          }
-        }
-
-        if (isDuplicate === false) {
-          mergedReviews.push(localReview)
-        }
-      })
-
-      // Сортируем по дате: новые сверху
-      mergedReviews.sort(function (a, b) {
-        return b.id - a.id
-      })
-
-      setUserReviews(mergedReviews)
-      saveUserReviews(mergedReviews)
+      // Облако недоступно: показываем локальный кэш, чтобы страница
+      // не осталась пустой без интернета
+      setUserReviews(loadUserReviews())
     })
   }, [])
 
@@ -108,14 +88,15 @@ function ReviewsPage() {
 
   // Функция добавляет новый отзыв в список: сохраняет его в localStorage
   // (мгновенный отклик) и отправляет в общее облако JSONBin, чтобы отзыв
-  // увидели все пользователи на всех устройствах
-  function handleAddReview(newReview) {
+  // увидели все пользователи на всех устройствах. Ждём запись (await),
+  // чтобы отзыв гарантированно был в облаке до обновления страницы
+  async function handleAddReview(newReview) {
     const newReviews = [newReview, ...userReviews]
     setUserReviews(newReviews)
     saveUserReviews(newReviews)
 
-    // Отправляем отзыв в общее облачное хранилище
-    pushReview(newReview)
+    // Отправляем отзыв в общее облачное хранилище и ждём подтверждения
+    await pushReview(newReview)
   }
 
   return (
