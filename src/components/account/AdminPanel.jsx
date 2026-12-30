@@ -214,11 +214,14 @@ function AdminPanel() {
     return result
   }
 
-  // Функция выходит из аккаунта админа и возвращает на форму входа
+  // Функция выходит из аккаунта админа и возвращает на форму входа.
+  // Полностью очищает ключи сессии (localStorage + sessionStorage),
+  // чтобы при следующем визите в «Личном кабинете» открывалась
+  // форма входа, а не админ-панель
   function handleLogout() {
     dispatch(authActions.logout())
     localStorage.removeItem('primeBurgerUser')
-    sessionStorage.removeItem('primeBurgerUser')
+    sessionStorage.clear()
     navigate('/account')
   }
 
@@ -730,15 +733,6 @@ function AdminPanel() {
               )
             })}
           </div>
-
-          <button
-            type="button"
-            className="admin__logout admin__logout_top"
-            onClick={handleLogout}
-          >
-            <LogOut size={18} />
-            <span>{adminTexts.logout}</span>
-          </button>
         </div>
       </header>
 

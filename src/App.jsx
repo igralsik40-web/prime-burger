@@ -32,6 +32,10 @@ function AppLayout() {
     isAdmin === true &&
     (location.pathname === '/admin' || location.pathname === '/account')
 
+  // Футер не показываем в личном кабинете: на странице /account
+  // (и у админа, и у обычного пользователя) футера быть не должно
+  const isAccountPage = location.pathname === '/account'
+
   // Берём тему сайта и тему админ-панели из хранилища Redux
   const theme = useSelector((state) => state.ui.theme)
   const adminTheme = useSelector((state) => state.ui.adminTheme)
@@ -68,8 +72,8 @@ function AppLayout() {
         </Routes>
       </main>
 
-      {/* В админ-панели футер не показываем */}
-      {isAdminPanel === false ? <Footer /> : null}
+      {/* В админ-панели и в личном кабинете футер не показываем */}
+      {isAdminPanel === false && isAccountPage === false ? <Footer /> : null}
       <CartDrawer />
     </div>
   )

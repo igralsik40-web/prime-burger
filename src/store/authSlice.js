@@ -1,8 +1,22 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { readSharedCache } from '../services/api'
 
-// Функция читает текущего пользователя из localStorage
+// Ключ маркера активной сессии в sessionStorage: сессия живёт только
+// в текущей вкладке браузера. Если маркера нет (первый визит, новая вкладка,
+// браузер закрыт и открыт заново) — пользователь считается невошедшим,
+// и в «Личном кабинете» показывается форма входа, а не админ-панель
+const SESSION_KEY = 'primeBurgerSessionActive'
+
+// Функция читает текущего пользователя из localStorage.
+// Важно: без маркера активной сессии в sessionStorage пользователь
+// считается невошедшим, даже если его данные остались в localStorage
 function loadUser() {
+  const hasSession = sessionStorage.getItem(SESSION_KEY) !== null
+
+  if (hasSession === false) {
+    return null
+  }
+
   const saved = localStorage.getItem('primeBurgerUser')
   if (saved === null) {
     return null
@@ -108,18 +122,28 @@ const authSlice = createSlice({
       state.user = { email: newUser.email, name: newUser.name }
       saveUsers(state.users)
       saveUser(state.user)
+
+      // Отмечаем сессию как активную в sessionStorage
+      sessionStorage.setItem(SESSION_KEY, 'active')
     },
 
     // Входит в аккаунт под переданным пользователем
     login: function (state, action) {
       state.user = action.payload
       saveUser(state.user)
+
+      // Отмечаем сессию как активную в sessionStorage
+      sessionStorage.setItem(SESSION_KEY, 'active')
     },
 
     // Выходит из аккаунта
     logout: function (state) {
       state.user = null
       saveUser(null)
+
+      // Полностью очищаем сессию: при следующем визите будет форма входа
+      localStorage.removeItem('primeBurgerUser')
+      sessionStorage.removeItem(SESSION_KEY)
     },
 
     // Добавляет новый заказ в историю

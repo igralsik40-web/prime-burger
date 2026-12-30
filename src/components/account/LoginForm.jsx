@@ -23,10 +23,11 @@ function LoginForm() {
   // Состояние режима: true это регистрация, false это вход
   const [isRegister, setIsRegister] = useState(false)
 
-  // Состояния полей формы и кнопки «Показать пароль»
+  // Состояния полей формы и кнопки «Показать пароль»:
+  // телефон сразу начинается с кода Кыргызстана +996
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState('+996')
   const [showPassword, setShowPassword] = useState(false)
 
   // При каждом открытии формы очищаем поля: браузер не должен
@@ -34,7 +35,7 @@ function LoginForm() {
   useEffect(function () {
     setEmail('')
     setPassword('')
-    setPhone('')
+    setPhone('+996')
     setShowPassword(false)
   }, [])
 
@@ -61,22 +62,25 @@ function LoginForm() {
     setPassword(event.target.value)
   }
 
-  // Функция сохраняет введённый телефон: только цифры и + в самом начале
+  // Функция сохраняет введённый телефон: префикс +996 нестираемый,
+  // после него только цифры, максимум 9 цифр (итого 13 символов +996XXXXXXXXX)
   function handlePhoneChange(event) {
-    let value = event.target.value.replace(/[^\d+]/g, '')
+    // Оставляем только цифры
+    const digits = event.target.value.replace(/\D/g, '')
 
-    if (value.startsWith('+') === false) {
-      value = value.replace(/\+/g, '')
-    } else {
-      value = '+' + value.slice(1).replace(/\+/g, '')
+    // Префикс +996 всегда на месте: пользователь не может его стереть или изменить
+    let afterPrefix = digits
+
+    if (afterPrefix.startsWith('996')) {
+      afterPrefix = afterPrefix.slice(3)
     }
 
-    const digits = value.replace(/\D/g, '')
-    if (digits.length > 12) {
-      value = value.slice(0, value.length - (digits.length - 12))
+    // После кода страны максимум 9 цифр
+    if (afterPrefix.length > 9) {
+      afterPrefix = afterPrefix.slice(0, 9)
     }
 
-    setPhone(value)
+    setPhone('+996' + afterPrefix)
   }
 
   // Функция показывает или скрывает пароль
@@ -97,6 +101,14 @@ function LoginForm() {
 
     // Если режим регистрации, проверяем, нет ли такого пользователя
     if (isRegister === true) {
+      // Номер телефона должен быть строго в формате +996XXXXXXXXX:
+      // код +996 и ровно 9 цифр после него (итого 13 символов)
+      const phoneDigits = phone.trim().replace(/\D/g, '')
+      if (phoneDigits.length !== 12 || phone.trim().slice(0, 4) !== '+996') {
+        setError(currentTexts.accountPage.errorPhone)
+        return
+      }
+
       // Собираем нового пользователя сразу здесь, чтобы отправить его
       // и в локальное хранилище, и в общее облако
       const newUser = {
@@ -131,7 +143,7 @@ function LoginForm() {
       // очищаем форму после регистрации
       setEmail('')
       setPassword('')
-      setPhone('')
+      setPhone('+996')
       return
     }
 

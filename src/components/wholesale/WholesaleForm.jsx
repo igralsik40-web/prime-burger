@@ -18,10 +18,10 @@ function WholesaleForm() {
   // Тексты блока «Кейтеринг и опт»
   const text = currentTexts.wholesale
 
-  // Состояния полей формы
+  // Состояния полей формы: телефон сразу начинается с кода Кыргызстана +996
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState('+996')
   const [comment, setComment] = useState('')
 
   // Признак успешной отправки, текст ошибки и признак отправки на сервер
@@ -44,20 +44,25 @@ function WholesaleForm() {
     setComment(event.target.value)
   }
 
-  // Функция сохраняет введённый телефон: только цифры и + в самом начале,
-  // не больше 12 цифр после + (формат +996XXXXXXXXX)
+  // Функция сохраняет введённый телефон: префикс +996 нестираемый,
+  // после него только цифры, максимум 9 цифр (итого 13 символов +996XXXXXXXXX)
   function handlePhoneChange(event) {
-    // Оставляем только цифры; плюс разрешён только в самом начале номера
-    let value = event.target.value.replace(/(?!^\+)[^\d]/g, '')
+    // Оставляем только цифры
+    const digits = event.target.value.replace(/\D/g, '')
 
-    // Обрезаем номер, если цифр стало больше 12
-    const digits = value.replace(/\D/g, '')
-    if (digits.length > 12) {
-      const prefix = value.startsWith('+') ? '+' : ''
-      value = prefix + digits.slice(0, 12)
+    // Префикс +996 всегда на месте: пользователь не может его стереть или изменить
+    let afterPrefix = digits
+
+    if (afterPrefix.startsWith('996')) {
+      afterPrefix = afterPrefix.slice(3)
     }
 
-    setPhone(value)
+    // После кода страны максимум 9 цифр
+    if (afterPrefix.length > 9) {
+      afterPrefix = afterPrefix.slice(0, 9)
+    }
+
+    setPhone('+996' + afterPrefix)
   }
 
   // Функция отправляет форму: POST-запрос на сервер и сохранение заявки
@@ -71,9 +76,10 @@ function WholesaleForm() {
       return
     }
 
-    // В номере телефона должно быть от 10 до 12 цифр
+    // Номер должен быть строго в формате +996XXXXXXXXX:
+    // код +996 и ровно 9 цифр после него (итого 13 символов)
     const phoneDigits = phone.trim().replace(/\D/g, '')
-    if (phoneDigits.length < 10 || phoneDigits.length > 12) {
+    if (phoneDigits.length !== 12 || phone.trim().slice(0, 4) !== '+996') {
       setError(text.errorPhone)
       setIsSent(false)
       return
@@ -104,7 +110,7 @@ function WholesaleForm() {
       // очищаем форму после отправки и показываем уведомление об успехе
       setName('')
       setEmail('')
-      setPhone('')
+      setPhone('+996')
       setComment('')
       setIsSent(true)
       setError('')

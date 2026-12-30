@@ -30,9 +30,9 @@ function CartDrawer() {
   // Находим переводы для выбранного языка
   const currentTexts = translations[language]
 
-  // Состояния формы оформления заказа
+  // Состояния формы оформления заказа: телефон сразу начинается с кода +996
   const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState('+996')
   const [method, setMethod] = useState('delivery')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
@@ -62,7 +62,7 @@ function CartDrawer() {
     dispatch(uiActions.closeCart())
     setIsSuccess(false)
     setName('')
-    setPhone('')
+    setPhone('+996')
     setDate('')
     setTime('')
     setError('')
@@ -73,25 +73,25 @@ function CartDrawer() {
     setName(event.target.value)
   }
 
-  // Функция сохраняет введённый телефон: только цифры и + в самом начале,
-  // не больше 12 цифр (формат +996XXXXXXXXX)
+  // Функция сохраняет введённый телефон: префикс +996 нестираемый,
+  // после него только цифры, максимум 9 цифр (итого 13 символов +996XXXXXXXXX)
   function handlePhoneChange(event) {
-    let value = event.target.value.replace(/[^\d+]/g, '')
+    // Оставляем только цифры
+    const digits = event.target.value.replace(/\D/g, '')
 
-    // Плюс разрешён только в самом начале номера
-    if (value.startsWith('+') === false) {
-      value = value.replace(/\+/g, '')
-    } else {
-      value = '+' + value.slice(1).replace(/\+/g, '')
+    // Префикс +996 всегда на месте: пользователь не может его стереть или изменить
+    let afterPrefix = digits
+
+    if (afterPrefix.startsWith('996')) {
+      afterPrefix = afterPrefix.slice(3)
     }
 
-    // Обрезаем номер, если цифр стало больше 12
-    const digits = value.replace(/\D/g, '')
-    if (digits.length > 12) {
-      value = value.slice(0, value.length - (digits.length - 12))
+    // После кода страны максимум 9 цифр
+    if (afterPrefix.length > 9) {
+      afterPrefix = afterPrefix.slice(0, 9)
     }
 
-    setPhone(value)
+    setPhone('+996' + afterPrefix)
   }
 
   // Функция сохраняет выбранный способ получения
@@ -133,9 +133,10 @@ function CartDrawer() {
       return
     }
 
-    // Номер телефона должен содержать от 10 до 13 символов
-    const phoneLength = phone.trim().length
-    if (phoneLength < 10 || phoneLength > 13) {
+    // Номер должен быть строго в формате +996XXXXXXXXX:
+    // код +996 и ровно 9 цифр после него (итого 13 символов)
+    const phoneDigits = phone.trim().replace(/\D/g, '')
+    if (phoneDigits.length !== 12 || phone.trim().slice(0, 4) !== '+996') {
       setError(currentTexts.cartDrawer.errorPhone)
       return
     }
