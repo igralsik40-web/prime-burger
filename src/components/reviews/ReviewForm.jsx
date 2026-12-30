@@ -6,7 +6,7 @@ import { translations } from '../../data/translations'
 import './ReviewForm.css'
 
 // Форма добавления нового отзыва
-function ReviewForm({ onAddReview }) {
+function ReviewForm({ onAddReview, isSubmitting }) {
   // Берём текущий язык из хранилища Redux
   const language = useSelector((state) => state.ui.language)
 
@@ -21,6 +21,9 @@ function ReviewForm({ onAddReview }) {
   const [name, setName] = useState('')
   const [textValue, setTextValue] = useState('')
   const [error, setError] = useState('')
+
+  // Идёт ли сейчас отправка отзыва: приходит из ReviewsPage
+  const isBusy = isSubmitting === true
 
   // Массив со звёздами для выбора оценки
   const stars = [1, 2, 3, 4, 5]
@@ -40,9 +43,16 @@ function ReviewForm({ onAddReview }) {
     setTextValue(event.target.value)
   }
 
-  // Функция проверяет поля и отправляет отзыв наверх в ReviewsPage
-  function handleSubmit(event) {
+  // Функция проверяет поля и отправляет отзыв наверх в ReviewsPage.
+  // Ждём completition отправки (await onAddReview), чтобы очистить форму
+  // только после успешной записи в облако
+  async function handleSubmit(event) {
     event.preventDefault()
+
+    // Пока идёт отправка, повторно не отправляем
+    if (isBusy === true) {
+      return
+    }
 
     if (name.trim() === '' || textValue.trim() === '') {
       setError(text.error)
@@ -58,7 +68,10 @@ function ReviewForm({ onAddReview }) {
       date: new Date().toLocaleDateString(),
     }
 
-    onAddReview(newReview)
+    // Отправляем отзыв и ждём подтверждения записи в облако
+    await onAddReview(newReview)
+
+    // Очищаем форму только после успешной отправки
     setName('')
     setTextValue('')
     setRating(5)
@@ -126,9 +139,13 @@ function ReviewForm({ onAddReview }) {
           ></textarea>
         </label>
 
-        <button type="submit" className="review-form__submit">
+        <button
+          type="submit"
+          className="review-form__submit"
+          disabled={isBusy}
+        >
           <Send size={17} />
-          {text.submit}
+          {isBusy ? text.submitting : text.submit}
         </button>
       </form>
 

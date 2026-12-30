@@ -49,11 +49,21 @@ function ReviewsPage() {
   // Отзывы, которые пользователь добавил сам
   const [userReviews, setUserReviews] = useState(loadUserReviews)
 
+  // Идёт ли сейчас отправка отзыва в облако: пока идёт, блокируем кнопку
+  // и не даём useEffect перезаписать стейт пустым массивом из облака
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   // При открытии страницы прокручиваем её в самое начало и загружаем
   // актуальные отзывы из общего облака JSONBin, чтобы видеть отзывы
   // всех пользователей с любого устройства
   useEffect(function () {
     window.scrollTo(0, 0)
+
+    // Пока идёт отправка отзыва, не трогаем стейт: GET не должен
+    // перезаписать только что добавленный отзыв пустым массивом
+    if (isSubmitting === true) {
+      return
+    }
 
     fetchCloudReviews().then(function (result) {
       // Сервер ответил успешно: всегда перезаписываем стейт и localStorage
@@ -69,7 +79,7 @@ function ReviewsPage() {
       // не осталась пустой без интернета
       setUserReviews(loadUserReviews())
     })
-  }, [])
+  }, [isSubmitting])
 
   // Считаем общую сумму оценок для средней оценки
   let totalSum = 0
@@ -86,17 +96,27 @@ function ReviewsPage() {
     return { ...review, isUser: true }
   })
 
-  // Функция добавляет новый отзыв в список: сохраняет его в localStorage
-  // (мгновенный отклик) и отправляет в общее облако JSONBin, чтобы отзыв
-  // увидели все пользователи на всех устройствах. Ждём запись (await),
-  // чтобы отзыв гарантированно был в облаке до обновления страницы
+  // Функция добавляет новый отзыв в список: сначала отправляет его в общее
+  // облако JSONBin и ждёт подтверждения (200 OK), и только потом обновляет
+  // стейт и localStorage. Так отзыв гарантированно не исчезает: стейт
+  // меняется только после успешной записи в облако
   async function handleAddReview(newReview) {
-    const newReviews = [newReview, ...userReviews]
-    setUserReviews(newReviews)
-    saveUserReviews(newReviews)
+    setIsSubmitting(true)
 
-    // Отправляем отзыв в общее облачное хранилище и ждём подтверждения
-    await pushReview(newReview)
+    try {
+      // Отправляем отзыв в облако и ждём подтверждения записи
+      const isSaved = await pushReview(newReview)
+
+      // Обновляем стейт и localStorage только после успешной записи
+      if (isSaved === true) {
+        const newReviews = [newReview, ...userReviews]
+        setUserReviews(newReviews)
+        saveUserReviews(newReviews)
+      }
+    } finally {
+      // Разблокируем кнопку и возвращаем загрузку актуальных отзывов
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -116,7 +136,7 @@ function ReviewsPage() {
         ) : null}
 
         <div className="reviews-page__layout">
-          <ReviewForm onAddReview={handleAddReview} />
+          <ReviewForm onAddReview={handleAddReview} isSubmitting={isSubmitting} />
           <ReviewsList reviews={allReviews} />
         </div>
       </div>
