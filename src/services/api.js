@@ -85,10 +85,13 @@ function emptySharedData() {
     orders: [],
     cateringRequests: [],
     users: [],
+    dishes: [],
+    deletedDishIds: [],
+    reviews: [],
   }
 }
 
-// Приводит данные из облака к безопасному виду: три массива, без мусора
+// Приводит данные из облака к безопасному виду: массивы, без мусора
 function normalizeSharedData(raw) {
   const source = raw === null || raw === undefined ? {} : raw
 
@@ -98,6 +101,11 @@ function normalizeSharedData(raw) {
       ? source.cateringRequests
       : [],
     users: Array.isArray(source.users) ? source.users : [],
+    dishes: Array.isArray(source.dishes) ? source.dishes : [],
+    deletedDishIds: Array.isArray(source.deletedDishIds)
+      ? source.deletedDishIds
+      : [],
+    reviews: Array.isArray(source.reviews) ? source.reviews : [],
   }
 }
 
@@ -275,6 +283,32 @@ export async function setSharedCateringStatus(requestId, status) {
 // Пользователь: добавить нового пользователя в общее хранилище
 export function pushUser(user) {
   return pushSharedRecord('users', user)
+}
+
+// ===== Блюда (dishes) и отзывы (reviews) =====
+// Блюда и отзывы тоже хранятся в общем облаке, чтобы добавленные
+// в админке блюда и оставленные отзывы видели все пользователи.
+
+// Блюда: сохранить полный актуальный список меню в облако.
+// Также передаём список id удалённых базовых блюд, чтобы другие
+// устройства скрывали их у себя
+export function syncDishesCloud(dishes, deletedDishIds) {
+  return fetchSharedData().then(function (sharedData) {
+    const current =
+      sharedData === null ? emptySharedData() : normalizeSharedData(sharedData)
+
+    current.dishes = Array.isArray(dishes) ? dishes : []
+    current.deletedDishIds = Array.isArray(deletedDishIds)
+      ? deletedDishIds
+      : []
+
+    return saveSharedData(current)
+  })
+}
+
+// Отзывы: добавить новый отзыв в общее хранилище
+export function pushReview(review) {
+  return pushSharedRecord('reviews', review)
 }
 
 // Экспортируем пустые данные для инициализации в других местах

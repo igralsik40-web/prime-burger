@@ -5,8 +5,10 @@ import { uiActions } from '../../store/uiSlice'
 import { translations } from '../../data/translations'
 import './HeaderActions.css'
 
-// Кнопки действий в шапке: избранное, личный кабинет и корзина
-function HeaderActions() {
+// Кнопки действий в шапке: избранное, личный кабинет и корзина.
+// На мобильных экранах (≤768px) избранное и личный кабинет прячем —
+// они переезжают внутрь бургер-меню, а в шапке остаётся только корзина
+function HeaderActions({ showFavorites = true, showAccount = true }) {
   // Отправляем действия в хранилище Redux
   const dispatch = useDispatch()
 
@@ -43,32 +45,38 @@ function HeaderActions() {
 
   return (
     <div className="actions">
-      <button
-        type="button"
-        className="actions__button"
-        title={currentTexts.favorites}
-        aria-label={currentTexts.favorites}
-        onClick={handleOpenFavorites}
-      >
-        <Heart size={20} />
+      {/* Избранное: на мобильных скрыто, переехало в бургер-меню */}
+      {showFavorites ? (
+        <button
+          type="button"
+          className="actions__button"
+          title={currentTexts.favorites}
+          aria-label={currentTexts.favorites}
+          onClick={handleOpenFavorites}
+        >
+          <Heart size={20} />
 
-        {/* Оранжевый бейдж избранного показываем только если там что-то есть */}
-        {favoriteIds.length > 0 ? (
-          <span className="actions__count actions__count_favorite">
-            {favoriteIds.length}
-          </span>
-        ) : null}
-      </button>
+          {/* Оранжевый бейдж избранного показываем только если там что-то есть */}
+          {favoriteIds.length > 0 ? (
+            <span className="actions__count actions__count_favorite">
+              {favoriteIds.length}
+            </span>
+          ) : null}
+        </button>
+      ) : null}
 
-      <button
-        type="button"
-        className="actions__button"
-        title={currentTexts.account}
-        aria-label={currentTexts.account}
-        onClick={handleOpenAccount}
-      >
-        <User size={20} />
-      </button>
+      {/* Личный кабинет: на мобильных скрыт, переехал в бургер-меню */}
+      {showAccount ? (
+        <button
+          type="button"
+          className="actions__button"
+          title={currentTexts.account}
+          aria-label={currentTexts.account}
+          onClick={handleOpenAccount}
+        >
+          <User size={20} />
+        </button>
+      ) : null}
 
       <button
         type="button"

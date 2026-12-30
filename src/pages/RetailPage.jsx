@@ -6,14 +6,14 @@ import { translations } from '../data/translations'
 import RetailCard from '../components/retail/RetailCard'
 import './RetailPage.css'
 
-// Локальные фотографии только с бургерами целиком (без наггетсов, картошки, напитков и стейков)
+// Фотографии фасадов и интерьеров зданий ресторанов (6 филиалов)
 const branchImages = [
-  '/images/dishes/dish-1.jpg',
-  '/images/dishes/dish-2.jpg',
-  '/images/dishes/dish-3.jpg',
-  '/images/dishes/dish-4.jpg',
-  '/images/dishes/dish-7.jpg',
-  '/images/dishes/dish-6.jpg',
+  'https://avatars.mds.yandex.net/get-altay/14784035/2a000001978014bb358f7327fcb6af7b3c16/orig',
+  'https://img09.rl0.ru/afisha/e1500x-i/daily.afisha.ru/uploads/images/0/57/057e938d03294cc5a955b4e6bc5c92e1.jpg',
+  'https://addawards.ru/upload/iblock/5b1/img_1932.jpg',
+  'https://avatars.mds.yandex.net/i?id=09617e4a5cd86a61d6c4de8dc1f93665126a6df4-9213930-images-thumbs&ref=rim&n=33&w=338&h=225',
+  'https://i.pinimg.com/originals/29/42/03/29420359ecd22ffdee3e48dde00994ed.jpg',
+  'https://avatars.mds.yandex.net/i?id=d4cd4371aa2e55a5d2d36c5c32254b8b_l-16331150-images-thumbs&n=13',
 ]
 
 // Форматы бургерных для вкладок фильтра

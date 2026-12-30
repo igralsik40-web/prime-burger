@@ -60,11 +60,78 @@
   gap: 14px;
 }
 
+/* ===== Блок «extras»: языки, тема, избранное и личный кабинет.
+   На экранах ≤768px сюда переехал функционал из шапки ===== */
+
+.mobile-menu__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-menu__extras-row {
+  display: flex;
+  align-items: center;
+}
+
+/* Кнопки избранного и личного кабинета внутри бургер-меню */
+.mobile-menu__extra-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: transparent;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.mobile-menu__extra-button:hover {
+  background-color: var(--bg-soft);
+  color: var(--accent);
+}
+
+/* Бейдж количества в избранном */
+.mobile-menu__extra-count {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
 /* Бургер-кнопка видна на экранах уже 1050px — там средняя
    навигация скрывается и шапка остаётся компактной */
 @media (max-width: 1050px) {
   .mobile-menu {
     display: block;
+  }
+}
+
+/* На экранах ≤768px панель бургер-меню занимает почти всю ширину,
+   чтобы comfortably помещались языки, тема и кнопки действий */
+@media (max-width: 768px) {
+  .mobile-menu__panel {
+    width: calc(100vw - 32px);
+    max-width: 320px;
   }
 }
 

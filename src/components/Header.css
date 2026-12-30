@@ -45,10 +45,46 @@
   flex-shrink: 0;
 }
 
+/* На десктопе видны все три кнопки действий, на мобильных — только корзина */
+.header__desktop-actions {
+  display: flex;
+  align-items: center;
+}
+
+.header__mobile-actions {
+  display: none;
+  align-items: center;
+}
+
 /* На планшетах и телефонах прячем среднюю навигацию и текст кнопок */
 @media (max-width: 1050px) {
   .header__right {
     gap: 8px;
+  }
+}
+
+/* На мобильных экранах ≤768px в шапке остаются только логотип,
+   корзина и бургер-меню: остальное переехало внутрь бургер-меню */
+@media (max-width: 768px) {
+  .header__container {
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  /* Центральная группа (ссылки, языки, тема) скрыта на мобильных */
+  .header__center {
+    display: none;
+  }
+
+  /* Скрываем все три кнопки действий и показываем только корзину */
+  .header__desktop-actions {
+    display: none;
+  }
+
+  .header__mobile-actions {
+    display: flex;
+    align-items: center;
   }
 }
 

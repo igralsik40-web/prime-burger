@@ -1,6 +1,13 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { burgersData } from '../data/burgersData'
-import { fetchPosts, createPost, updatePost, deletePost } from '../services/api'
+import {
+  fetchPosts,
+  createPost,
+  updatePost,
+  deletePost,
+  fetchSharedData,
+  syncDishesCloud,
+} from '../services/api'
 
 // Ключ, по которому список блюд хранится в localStorage браузера
 const STORAGE_KEY = 'primeBurgerProducts'
@@ -93,8 +100,53 @@ function buildProducts() {
   })
 }
 
+// Функция объединяет актуальный список блюд из облака с базовым списком:
+// блюда из облака заменяют или дополняют базовые, удалённые (deletedDishIds)
+// скрываются. Так добавленный в админке бургер виден всем пользователям.
+function mergeCloudProducts(cloudDishes, deletedDishIds) {
+  // Начинаем с локального списка блюд
+  const merged = loadProducts()
+
+  // Список удалённых id для быстрого поиска
+  const deletedSet = {}
+  deletedDishIds.forEach(function (id) {
+    deletedSet[id] = true
+  })
+
+  // Блюда из облака: заменяем существующие по id или добавляем новые
+  cloudDishes.forEach(function (cloudProduct) {
+    let foundIndex = -1
+
+    for (let i = 0; i < merged.length; i++) {
+      if (merged[i].id === cloudProduct.id) {
+        foundIndex = i
+        break
+      }
+    }
+
+    if (foundIndex >= 0) {
+      // Блюдо уже есть — обновляем его данными из облака
+      merged[foundIndex] = cloudProduct
+    } else {
+      // Новое блюдо из облака — добавляем в список
+      merged.push(cloudProduct)
+    }
+  })
+
+  // Убираем удалённые блюда
+  const filtered = merged.filter(function (product) {
+    return deletedSet[product.id] !== true
+  })
+
+  // Сохраняем объединённый список в localStorage
+  saveProducts(filtered)
+
+  return filtered
+}
+
 // GET-запрос: при открытии меню спрашиваем сервер про его посты,
-// а показываем при этом свой список бургеров из localStorage
+// а показываем при этом свой список бургеров из localStorage.
+// Дополнительно подгружаем актуальные блюда из общего облака JSONBin
 export const fetchProducts = createAsyncThunk(
   'products/fetch',
   async function () {
@@ -106,8 +158,17 @@ export const fetchProducts = createAsyncThunk(
       throw new Error('Сервер вернул неверный ответ')
     }
 
+    // Подгружаем актуальные блюда из общего облака JSONBin
+    const sharedData = await fetchSharedData()
+    let products = buildProducts()
+
+    if (sharedData !== null && sharedData.dishes.length > 0) {
+      // Объединяем локальный список с блюдами из облака
+      products = mergeCloudProducts(sharedData.dishes, sharedData.deletedDishIds)
+    }
+
     // Возвращаем наш список блюд, объединённый с сохранёнными в localStorage
-    return buildProducts()
+    return products
   },
 )
 
@@ -214,6 +275,9 @@ const productsSlice = createSlice({
     isLoading: true,
     // Показывает, что идёт POST, PATCH или DELETE запрос
     isSaving: false,
+    // Список id удалённых блюд: синхронизируется с облаком,
+    // чтобы другие устройства скрывали удалённые базовые блюда
+    deletedDishIds: [],
   },
   reducers: {},
   extraReducers: function (builder) {
@@ -245,6 +309,10 @@ const productsSlice = createSlice({
         state.items.push(action.payload)
         saveProducts(state.items)
         state.isSaving = false
+
+        // Отправляем обновлённый список блюд в общее облако JSONBin,
+        // чтобы добавленное блюдо видели все пользователи
+        syncDishesCloud(state.items, state.deletedDishIds)
       })
 
       // PATCH-запрос закончился: меняем цену блюда в каталоге
@@ -257,6 +325,9 @@ const productsSlice = createSlice({
 
         saveProducts(state.items)
         state.isSaving = false
+
+        // Отправляем обновлённый список блюд в общее облако JSONBin
+        syncDishesCloud(state.items, state.deletedDishIds)
       })
 
       // PATCH-запрос полей закончился: обновляем блюдо в каталоге
@@ -275,6 +346,9 @@ const productsSlice = createSlice({
 
         saveProducts(state.items)
         state.isSaving = false
+
+        // Отправляем обновлённый список блюд в общее облако JSONBin
+        syncDishesCloud(state.items, state.deletedDishIds)
       })
 
       // DELETE-запрос закончился: убираем блюдо из каталога
@@ -283,8 +357,17 @@ const productsSlice = createSlice({
         state.items = state.items.filter(function (item) {
           return item.id !== productId
         })
+
+        // Отмечаем id удалённого блюда, чтобы облако знало, что его скрыть
+        if (state.deletedDishIds.includes(productId) === false) {
+          state.deletedDishIds.push(productId)
+        }
+
         saveProducts(state.items)
         state.isSaving = false
+
+        // Отправляем обновлённый список блюд и удалённые id в облако
+        syncDishesCloud(state.items, state.deletedDishIds)
       })
 
       // Если любой запрос к серверу упал, просто выключаем состояние загрузки
