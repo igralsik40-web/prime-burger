@@ -344,18 +344,58 @@ export function pushUser(user) {
 // Блюда и отзывы тоже хранятся в общем облаке, чтобы добавленные
 // в админке блюда и оставленные отзывы видели все пользователи.
 
-// Блюда: сохранить полный актуальный список меню в облако.
-// Также передаём список id удалённых базовых блюд, чтобы другие
-// устройства скрывали их у себя. Остальные поля записи (заказы, отзывы
-// и т.д.) при этом не затираются: читаем текущую запись и меняем только
-// блюда. Локальный кэш localStorage перезаписывается актуальными данными
+// Максимальная длина Base64-фото в полях блюда: длиннее — заменяем
+// лёгкой ссылкой-заглушкой, чтобы запрос не превышал лимит JSONBin.io
+const MAX_DISH_IMAGE_LENGTH = 15000
+
+// Лёгкая ссылка-заглушка вместо тяжёлого Base64-фото
+const DISH_IMAGE_FALLBACK = '/images/burger.jpg'
+
+// Проверяет, является ли строка тяжёлым Base64-изображением
+function isHeavyDataUrl(value) {
+  return (
+    typeof value === 'string' &&
+    value.startsWith('data:') === true &&
+    value.length > MAX_DISH_IMAGE_LENGTH
+  )
+}
+
+// Блюда: сохранить в облако список блюд, которые админ добавил или
+// отредактировал. Базовые блюда из burgersData не отправляем, чтобы
+// запрос не разрастался и не превышал лимит размера JSONBin.io.
+// Также передаём список id удалённых блюд, чтобы другие устройства
+// скрывали их у себя. Остальные поля записи (заказы, отзывы и т.д.)
+// не затираются: читаем текущую запись и меняем только блюда.
+// Тяжёлые Base64-фото длиннее 15000 символов заменяем на лёгкие ссылки
 export async function syncDishesCloud(dishes, deletedDishIds) {
+  // Приводим список блюд к безопасному виду: заменяем тяжёлые
+  // Base64-фото на лёгкую ссылку-заглушку
+  const safeDishes = (Array.isArray(dishes) ? dishes : []).map(function (dish) {
+    const image = typeof dish.image === 'string' ? dish.image : ''
+    const fallback = typeof dish.fallback === 'string' ? dish.fallback : ''
+
+    const safeImage =
+      isHeavyDataUrl(image) === true ? DISH_IMAGE_FALLBACK : image
+    const safeFallback =
+      isHeavyDataUrl(fallback) === true ? safeImage : fallback
+
+    // Если ничего не меняли, возвращаем блюдо как есть
+    if (safeImage === image && safeFallback === fallback) {
+      return dish
+    }
+
+    return Object.assign({}, dish, {
+      image: safeImage,
+      fallback: safeFallback,
+    })
+  })
+
   // Читаем текущую запись из облака, чтобы не затереть её остальные поля
   const cloudRecord = await fetchCloudRecord()
   const baseRecord = cloudRecord === null ? {} : cloudRecord
 
   const mergedRecord = Object.assign({}, baseRecord, {
-    dishes: Array.isArray(dishes) ? dishes : [],
+    dishes: safeDishes,
     deletedDishIds: Array.isArray(deletedDishIds) ? deletedDishIds : [],
   })
 

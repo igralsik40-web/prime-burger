@@ -76,11 +76,11 @@ function saveProducts(items) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
 }
 
-// Функция делает обычную копию списка блюд для отправки в облако:
-// копия не зависит от черновика Immer, который остаётся после редьюсера,
-// поэтому syncDishesCloud всегда получает стабильные данные
-function dishesSnapshot(items) {
-  return JSON.parse(JSON.stringify(items))
+// Функция выбирает блюда, которые админ добавил или отредактировал:
+// только они уходят в облако JSONBin. Базовые блюда из burgersData
+// не отправляем, чтобы запрос не разрастался и не превышал лимит
+function isSyncableDish(product) {
+  return product.isCustom === true || product.isEdited === true
 }
 
 // Функция ищет блюдо в списке по его id
@@ -194,7 +194,7 @@ export const fetchProducts = createAsyncThunk(
 // сохранить блюдо: оно всё равно попадает в облако JSONBin и кэш браузера
 export const addProductOnServer = createAsyncThunk(
   'products/add',
-  async function (product) {
+  async function (product, thunkAPI) {
     // Готовим данные в том виде, который понимает тестовый сервер
     const serverData = {
       userId: 1,
@@ -219,8 +219,21 @@ export const addProductOnServer = createAsyncThunk(
       // Тестовый сервер упал: продолжаем без его id
     }
 
+    // Новое блюдо помечаем флагом isCustom: в облако JSONBin уходят
+    // только добавленные и отредактированные админом блюда, а базовые
+    // позиции из burgersData не отправляем
+    const newProduct = { ...product, serverId: serverId, isCustom: true }
+
+    // Собираем список блюд с новым блюдом и отправляем в облако только
+    // кастомные позиции. Ждём запись (await), чтобы блюдо гарантированно
+    // было в облаке до обновления страницы и его увидел телефон
+    const state = thunkAPI.getState().products
+    const items = state.items.concat([newProduct])
+
+    await syncDishesCloud(items.filter(isSyncableDish), state.deletedDishIds)
+
     // Возвращаем блюдо уже с id с сервера, его потом используют PATCH и DELETE
-    return { ...product, serverId: serverId }
+    return newProduct
   },
 )
 
@@ -230,8 +243,10 @@ export const addProductOnServer = createAsyncThunk(
 export const updateProductOnServer = createAsyncThunk(
   'products/update',
   async function (payload, thunkAPI) {
+    const state = thunkAPI.getState().products
+
     // Ищем блюдо в хранилище, чтобы узнать его id на сервере
-    const product = findProduct(thunkAPI.getState().products.items, payload.id)
+    const product = findProduct(state.items, payload.id)
 
     if (product === undefined) {
       throw new Error('Блюдо не найдено')
@@ -244,6 +259,21 @@ export const updateProductOnServer = createAsyncThunk(
       // Тестовый сервер упал: изменение уйдёт в облако JSONBin
     }
 
+    // Меняем цену в копии списка и помечаем блюдо флагом isEdited:
+    // в облако уходят только добавленные и отредактированные админом
+    // блюда, базовые позиции из burgersData не отправляем
+    const items = state.items.map(function (item) {
+      if (item.id !== payload.id) {
+        return item
+      }
+
+      return { ...item, price: payload.price, isEdited: true }
+    })
+
+    // Ждём запись в облако (await), чтобы изменение гарантированно
+    // было в облаке до обновления страницы и его увидел телефон
+    await syncDishesCloud(items.filter(isSyncableDish), state.deletedDishIds)
+
     return { id: payload.id, price: payload.price }
   },
 )
@@ -253,8 +283,10 @@ export const updateProductOnServer = createAsyncThunk(
 export const updateProductFieldsOnServer = createAsyncThunk(
   'products/updateFields',
   async function (payload, thunkAPI) {
+    const state = thunkAPI.getState().products
+
     // Ищем блюдо в хранилище, чтобы узнать его id на сервере
-    const product = findProduct(thunkAPI.getState().products.items, payload.id)
+    const product = findProduct(state.items, payload.id)
 
     if (product === undefined) {
       throw new Error('Блюдо не найдено')
@@ -273,6 +305,30 @@ export const updateProductFieldsOnServer = createAsyncThunk(
       // Тестовый сервер упал: изменение уйдёт в облако JSONBin
     }
 
+    // Применяем изменения в копии списка и помечаем блюдо флагом isEdited:
+    // в облако уходят только добавленные и отредактированные админом блюда
+    const items = state.items.map(function (item) {
+      if (item.id !== payload.id) {
+        return item
+      }
+
+      return {
+        ...item,
+        name: payload.changes.name,
+        price: payload.changes.price,
+        category: payload.changes.category,
+        image: payload.changes.image,
+        fallback: payload.changes.image,
+        description: payload.changes.description,
+        ingredients: payload.changes.description,
+        isEdited: true,
+      }
+    })
+
+    // Ждём запись в облако (await), чтобы изменение гарантированно
+    // было в облаке до обновления страницы и его увидел телефон
+    await syncDishesCloud(items.filter(isSyncableDish), state.deletedDishIds)
+
     return { id: payload.id, changes: payload.changes }
   },
 )
@@ -283,8 +339,10 @@ export const updateProductFieldsOnServer = createAsyncThunk(
 export const deleteProductOnServer = createAsyncThunk(
   'products/remove',
   async function (productId, thunkAPI) {
+    const state = thunkAPI.getState().products
+
     // Ищем блюдо в хранилище, чтобы взять его id на сервере
-    const product = findProduct(thunkAPI.getState().products.items, productId)
+    const product = findProduct(state.items, productId)
 
     if (product === undefined) {
       throw new Error('Блюдо не найдено')
@@ -296,6 +354,22 @@ export const deleteProductOnServer = createAsyncThunk(
     } catch {
       // Тестовый сервер упал: удаление уйдёт в облако JSONBin
     }
+
+    // Убираем блюдо из списка и запоминаем его id как удалённый:
+    // другие устройства скроют его по deletedDishIds
+    const items = state.items.filter(function (item) {
+      return item.id !== productId
+    })
+
+    const deletedDishIds =
+      state.deletedDishIds.includes(productId) === true
+        ? state.deletedDishIds
+        : state.deletedDishIds.concat([productId])
+
+    // В облако уходят только добавленные/отредактированные админом блюда.
+    // Ждём запись (await), чтобы удаление гарантированно было в облаке
+    // до обновления страницы и его увидел телефон
+    await syncDishesCloud(items.filter(isSyncableDish), deletedDishIds)
 
     // Возвращаем id удалённого блюда, чтобы редьюсер убрал его из списка
     return productId
@@ -356,35 +430,30 @@ const productsSlice = createSlice({
       .addCase(updateProductFieldsOnServer.pending, startSaving)
       .addCase(deleteProductOnServer.pending, startSaving)
 
-      // POST-запрос закончился: добавляем блюдо с id, которое вернул сервер
+      // POST-запрос закончился: добавляем блюдо с id, которое вернул сервер.
+      // Отправка в облако JSONBin уже выполнена с await в самом thunk
       .addCase(addProductOnServer.fulfilled, function (state, action) {
         state.items.push(action.payload)
         saveProducts(state.items)
         state.isSaving = false
-
-        // Отправляем обновлённый список блюд в общее облако JSONBin,
-        // чтобы добавленное блюдо видели все пользователи.
-        // Передаём обычную копию, а не черновик Immer
-        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
-      // PATCH-запрос закончился: меняем цену блюда в каталоге
+      // PATCH-запрос закончился: меняем цену блюда в каталоге.
+      // Отправка в облако JSONBin уже выполнена с await в самом thunk
       .addCase(updateProductOnServer.fulfilled, function (state, action) {
         const product = findProduct(state.items, action.payload.id)
 
         if (product !== undefined) {
           product.price = action.payload.price
+          product.isEdited = true
         }
 
         saveProducts(state.items)
         state.isSaving = false
-
-        // Отправляем обновлённый список блюд в общее облако JSONBin:
-        // передаём обычную копию, а не черновик Immer
-        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
-      // PATCH-запрос полей закончился: обновляем блюдо в каталоге
+      // PATCH-запрос полей закончился: обновляем блюдо в каталоге.
+      // Отправка в облако JSONBin уже выполнена с await в самом thunk
       .addCase(updateProductFieldsOnServer.fulfilled, function (state, action) {
         const product = findProduct(state.items, action.payload.id)
 
@@ -396,17 +465,15 @@ const productsSlice = createSlice({
           product.fallback = action.payload.changes.image
           product.description = action.payload.changes.description
           product.ingredients = action.payload.changes.description
+          product.isEdited = true
         }
 
         saveProducts(state.items)
         state.isSaving = false
-
-        // Отправляем обновлённый список блюд в общее облако JSONBin:
-        // передаём обычную копию, а не черновик Immer
-        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
-      // DELETE-запрос закончился: убираем блюдо из каталога
+      // DELETE-запрос закончился: убираем блюдо из каталога.
+      // Отправка в облако JSONBin уже выполнена с await в самом thunk
       .addCase(deleteProductOnServer.fulfilled, function (state, action) {
         const productId = action.payload
         state.items = state.items.filter(function (item) {
@@ -420,10 +487,6 @@ const productsSlice = createSlice({
 
         saveProducts(state.items)
         state.isSaving = false
-
-        // Отправляем обновлённый список блюд и удалённые id в облако.
-        // Передаём обычные копии, а не черновики Immer
-        syncDishesCloud(dishesSnapshot(state.items), state.deletedDishIds.slice())
       })
 
       // Если любой запрос к серверу упал, просто выключаем состояние загрузки
