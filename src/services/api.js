@@ -160,14 +160,37 @@ export async function fetchSharedData() {
   }
 }
 
-// PUT: отправляет общие данные в облако целиком.
-// Возвращает true, если сервер принял запись, иначе false.
-export async function saveSharedData(sharedData) {
-  const safeData = normalizeSharedData(sharedData)
+// GET: читает сырую запись из облака без нормализации.
+// Нужна, чтобы при обновлении данных не затереть остальные поля record,
+// которые мы не знаем. Если облако недоступно, возвращает null
+async function fetchCloudRecord() {
+  try {
+    const response = await fetch(CLOUD_BIN_URL + '/latest', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': CLOUD_MASTER_KEY,
+      },
+    })
 
-  // Кэш пишем сразу: интерфейс обновляется мгновенно, даже без сети
-  writeSharedCache(safeData)
+    if (response.ok === false) {
+      return null
+    }
 
+    const data = await response.json()
+
+    // JSONBin присылает запись внутри поля record
+    return data.record !== null && typeof data.record === 'object'
+      ? data.record
+      : null
+  } catch {
+    return null
+  }
+}
+
+// PUT: отправляет готовую запись в облако целиком.
+// Возвращает true, если сервер принял запись, иначе false
+async function sendCloudRecord(record) {
   try {
     const response = await fetch(CLOUD_BIN_URL, {
       method: 'PUT',
@@ -175,13 +198,31 @@ export async function saveSharedData(sharedData) {
         'Content-Type': 'application/json',
         'X-Master-Key': CLOUD_MASTER_KEY,
       },
-      body: JSON.stringify(safeData),
+      body: JSON.stringify(record),
     })
 
     return response.ok
   } catch {
     return false
   }
+}
+
+// PUT: отправляет общие данные в облако.
+// Перед отправкой читает текущую запись из облака и объединяет её
+// с нашими данными: остальные поля record (например, добавленные вручную)
+// не затираются. Возвращает true, если сервер принял запись, иначе false.
+export async function saveSharedData(sharedData) {
+  const safeData = normalizeSharedData(sharedData)
+
+  // Кэш пишем сразу: интерфейс обновляется мгновенно, даже без сети
+  writeSharedCache(safeData)
+
+  // Читаем текущую запись из облака и объединяем с обновляемыми полями
+  const cloudRecord = await fetchCloudRecord()
+  const mergedRecord =
+    cloudRecord === null ? safeData : Object.assign({}, cloudRecord, safeData)
+
+  return sendCloudRecord(mergedRecord)
 }
 
 // ===== Добавление записи в общее хранилище =====
@@ -291,19 +332,24 @@ export function pushUser(user) {
 
 // Блюда: сохранить полный актуальный список меню в облако.
 // Также передаём список id удалённых базовых блюд, чтобы другие
-// устройства скрывали их у себя
-export function syncDishesCloud(dishes, deletedDishIds) {
-  return fetchSharedData().then(function (sharedData) {
-    const current =
-      sharedData === null ? emptySharedData() : normalizeSharedData(sharedData)
+// устройства скрывали их у себя. Остальные поля записи (заказы, отзывы
+// и т.д.) при этом не затираются: читаем текущую запись и меняем только
+// блюда. Локальный кэш localStorage перезаписывается актуальными данными
+export async function syncDishesCloud(dishes, deletedDishIds) {
+  // Читаем текущую запись из облака, чтобы не затереть её остальные поля
+  const cloudRecord = await fetchCloudRecord()
+  const baseRecord = cloudRecord === null ? {} : cloudRecord
 
-    current.dishes = Array.isArray(dishes) ? dishes : []
-    current.deletedDishIds = Array.isArray(deletedDishIds)
-      ? deletedDishIds
-      : []
-
-    return saveSharedData(current)
+  const mergedRecord = Object.assign({}, baseRecord, {
+    dishes: Array.isArray(dishes) ? dishes : [],
+    deletedDishIds: Array.isArray(deletedDishIds) ? deletedDishIds : [],
   })
+
+  // Перезаписываем локальный кэш актуальными данными, чтобы меню
+  // работало и без интернета
+  writeSharedCache(normalizeSharedData(mergedRecord))
+
+  return sendCloudRecord(mergedRecord)
 }
 
 // Отзывы: добавить новый отзыв в общее хранилище

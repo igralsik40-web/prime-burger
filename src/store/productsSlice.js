@@ -146,29 +146,39 @@ function mergeCloudProducts(cloudDishes, deletedDishIds) {
 
 // GET-запрос: при открытии меню спрашиваем сервер про его посты,
 // а показываем при этом свой список бургеров из localStorage.
-// Дополнительно подгружаем актуальные блюда из общего облака JSONBin
+// Всегда подгружаем актуальные блюда из общего облака JSONBin:
+// изменённые цены и названия, новые блюда и deletedDishIds
 export const fetchProducts = createAsyncThunk(
   'products/fetch',
   async function () {
-    // Настоящий сетевой запрос на бесплатный тестовый сервер
-    const posts = await fetchPosts()
+    // Настоящий сетевой запрос на бесплатный тестовый сервер.
+    // Если сервер недоступен, это не критично: блюда всё равно
+    // подгружаются из облака JSONBin и локального кэша
+    try {
+      const posts = await fetchPosts()
 
-    // Если сервер ответил не списком, считаем запрос неуспешным
-    if (Array.isArray(posts) === false) {
-      throw new Error('Сервер вернул неверный ответ')
+      // Если сервер ответил не списком, просто игнорируем этот источник
+      if (Array.isArray(posts) === false) {
+        throw new Error('Сервер вернул неверный ответ')
+      }
+    } catch {
+      // Тестовый сервер упал: продолжаем загрузку блюд из облака
     }
 
-    // Подгружаем актуальные блюда из общего облака JSONBin
+    // Всегда подгружаем актуальные блюда из общего облака JSONBin
     const sharedData = await fetchSharedData()
     let products = buildProducts()
+    let deletedDishIds = []
 
-    if (sharedData !== null && sharedData.dishes.length > 0) {
-      // Объединяем локальный список с блюдами из облака
+    if (sharedData !== null) {
+      // Объединяем локальный список с блюдами из облака и применяем
+      // список удалённых блюд, а кэш localStorage перезаписывается
       products = mergeCloudProducts(sharedData.dishes, sharedData.deletedDishIds)
+      deletedDishIds = sharedData.deletedDishIds
     }
 
-    // Возвращаем наш список блюд, объединённый с сохранёнными в localStorage
-    return products
+    // Возвращаем список блюд и id удалённых блюд из облака
+    return { products: products, deletedDishIds: deletedDishIds }
   },
 )
 
@@ -289,7 +299,12 @@ const productsSlice = createSlice({
 
       // GET-запрос закончился: кладем готовый список блюд в хранилище
       .addCase(fetchProducts.fulfilled, function (state, action) {
-        state.items = action.payload
+        state.items = action.payload.products
+
+        // Запоминаем id удалённых блюд из облака: иначе следующая
+        // отправка блюд с этого устройства вернула бы удалённые позиции
+        state.deletedDishIds = action.payload.deletedDishIds
+
         state.isLoading = false
       })
 

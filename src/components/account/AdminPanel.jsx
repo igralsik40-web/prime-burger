@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import {
+  fetchProducts,
   addProductOnServer,
   updateProductFieldsOnServer,
   deleteProductOnServer,
@@ -127,8 +128,12 @@ function AdminPanel() {
   const [userSearchQuery, setUserSearchQuery] = useState('')
 
   // При открытии админ-панели загружаем актуальные общие данные из облака:
-  // заказы и пользователей заменяем данными с других устройств
+  // заказы и пользователей заменяем данными с других устройств, а блюда
+  // всегда подгружаем из JSONBin.io и перезаписываем локальный кэш
   useEffect(function () {
+    // GET .../latest: актуальные блюда, цены, названия и удалённые id
+    dispatch(fetchProducts())
+
     fetchSharedData().then(function (sharedData) {
       if (sharedData === null) {
         return
